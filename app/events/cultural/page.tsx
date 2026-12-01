@@ -132,7 +132,7 @@ const CULTURAL_EVENTS = [
   {
     id: "escape-room",
     number: "07",
-    name: "Escape Room",
+    name: "Static Carnival",
     tagline: "Think fast. Work together. Find your way out.",
     team: "Exactly 4 participants",
     fee: "₹50 / person (₹200 / team)",
@@ -151,7 +151,7 @@ const CULTURAL_EVENTS = [
   {
     id: "debate",
     number: "08",
-    name: "Debate",
+    name: "Dead Air: The Hijacked Frequency",
     tagline: "Speak with purpose. Argue with impact.",
     team: "Solo participation",
     fee: "₹100 / participant",

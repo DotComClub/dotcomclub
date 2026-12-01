@@ -195,7 +195,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
   },
   "escape-room": {
     id: "escape-room",
-    title: "ESCAPE ROOM",
+    title: "STATIC CARNIVAL (ESCAPE ROOM)",
     label: "Feed 07",
     tagline: "Think fast. Work together. Find your way out.",
     feeDesc: "₹50 per person (₹200 for a 4-person team)",
@@ -214,14 +214,14 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Follow organizer instructions for assigned rooms and the waiting area.",
     ],
     confirmation:
-      "Thank you for registering for ESCAPE ROOM. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Rooms 1A and 1D; waiting area: Room 1C.",
+      "Thank you for registering for STATIC CARNIVAL (ESCAPE ROOM). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Rooms 1A and 1D; waiting area: Room 1C.",
     isSolo: false,
     isFixedTeam: true,
     teamSize: 4,
   },
   "the-static-carnival": {
     id: "the-static-carnival",
-    title: "ESCAPE ROOM",
+    title: "STATIC CARNIVAL (ESCAPE ROOM)",
     label: "Feed 07",
     tagline: "Think fast. Work together. Find your way out.",
     feeDesc: "₹50 per person (₹200 for a 4-person team)",
@@ -240,14 +240,14 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Follow organizer instructions for assigned rooms and the waiting area.",
     ],
     confirmation:
-      "Thank you for registering for ESCAPE ROOM. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Rooms 1A and 1D; waiting area: Room 1C.",
+      "Thank you for registering for STATIC CARNIVAL (ESCAPE ROOM). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Rooms 1A and 1D; waiting area: Room 1C.",
     isSolo: false,
     isFixedTeam: true,
     teamSize: 4,
   },
   debate: {
     id: "debate",
-    title: "DEBATE",
+    title: "DEAD AIR: THE HIJACKED FREQUENCY (DEBATE)",
     label: "Feed 08",
     tagline: "Speak with purpose. Argue with impact.",
     feeDesc: "₹100 per participant",
@@ -266,13 +266,13 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Participation is subject to the 24-person limit and payment verification.",
     ],
     confirmation:
-      "Thank you for registering for DEBATE. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: AV Room.",
+      "Thank you for registering for DEAD AIR: THE HIJACKED FREQUENCY (DEBATE). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: AV Room.",
     isSolo: true,
     isFixedTeam: false,
   },
   "debate-dead-air": {
     id: "debate-dead-air",
-    title: "DEBATE",
+    title: "DEAD AIR: THE HIJACKED FREQUENCY (DEBATE)",
     label: "Feed 08",
     tagline: "Speak with purpose. Argue with impact.",
     feeDesc: "₹100 per participant",
@@ -291,7 +291,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Participation is subject to the 24-person limit and payment verification.",
     ],
     confirmation:
-      "Thank you for registering for DEBATE. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: AV Room.",
+      "Thank you for registering for DEAD AIR: THE HIJACKED FREQUENCY (DEBATE). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: AV Room.",
     isSolo: true,
     isFixedTeam: false,
   },
