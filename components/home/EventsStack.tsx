@@ -10,6 +10,7 @@ interface EventItem {
   title: string;
   description: string;
   href: string;
+  external?: boolean;
   bg: string;
   color: string;
 }
@@ -26,8 +27,10 @@ const EVENTS: EventItem[] = [
   {
     tag: "Tech",
     title: "Hackathon",
-    description: "24 hours, one problem, zero sleep.",
+    description:
+      "The Cyberstrike hackathon runs for two days: take on Root Probe, break down the challenge, and build a solution.",
     href: HACKATHON_REGISTRATION_URL,
+    external: true,
     bg: "#EDE5FF",
     color: "#1B1030",
   },
@@ -102,7 +105,13 @@ export function EventsStack() {
               <div>
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
-                <Link href={item.href}>View Details</Link>
+                <Link
+                  href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noopener noreferrer" : undefined}
+                >
+                  View Details
+                </Link>
               </div>
             </article>
           ))}

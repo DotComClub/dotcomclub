@@ -5,7 +5,7 @@ import { EventsReveal } from "@/components/cyberstrike/EventsReveal";
 export const metadata: Metadata = createMetadata({
   title: "Events — Cyberstrike 26",
   description:
-    "Eighteen events on three channels. Pick a channel to see every event, its rules and how to register.",
+    "Twenty events across four channels, including Cyberstrike 2026's Root Probe hackathon.",
   keywords: [
     "Cyberstrike 2026",
     "Events",

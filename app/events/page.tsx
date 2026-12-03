@@ -989,6 +989,8 @@ const EventsPage = () => {
               <a
                 className="hrow"
                 href={HACKATHON_REGISTRATION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 style={{ "--i": 3, "--dx": ".4" } as React.CSSProperties}
               >
                 <span className="hl">
@@ -997,7 +999,10 @@ const EventsPage = () => {
                 </span>
                 <span className="hm">
                   <span className="mono">1 event</span>
-                  <span className="hd">Powered by Unstop</span>
+                  <span className="hd">
+                    Cyberstrike 2026: Root Probe. A two-day hackathon for teams of 2–4,
+                    on December 15–16. Powered by Unstop.
+                  </span>
                   <i className="ar" aria-hidden="true">
                     ↗
                   </i>

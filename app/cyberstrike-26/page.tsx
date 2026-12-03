@@ -2081,7 +2081,12 @@ export default function Cyberstrike26Page() {
               <p>
                 Theme: Root Probe. Bring a team, break it open, build it back.
               </p>
-              <Link className="btn red mono" href={HACKATHON_REGISTRATION_URL}>
+              <Link
+                className="btn red mono"
+                href={HACKATHON_REGISTRATION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Join the hackathon <span aria-hidden="true">↗</span>
               </Link>
             </div>
@@ -2117,7 +2122,7 @@ export default function Cyberstrike26Page() {
               Tune into<br />the <em>events</em>
             </h2>
             <p className="sin" style={{ marginTop: "3vw" }}>
-              Eighteen events on three channels. See every event, its rules and how to register.
+              Twenty events across four channels. See every event, its rules and how to register.
             </p>
             <Link
               className="btn red mono"
