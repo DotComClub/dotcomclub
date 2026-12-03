@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { RevealHeading } from "./RevealHeading";
 
-const TARGET_TIME = new Date("2026-11-28T00:00:00+05:30").getTime();
+const TARGET_TIME = new Date("2026-12-15T09:00:00+05:30").getTime();
 
 function pad(n: number) {
   return String(n).padStart(2, "0");
@@ -37,9 +37,9 @@ export function CountdownSection() {
   return (
     <section className="cnt" id="countdown">
       <div className="wrap">
-        <RevealHeading>Countdown to Pre Event 2026</RevealHeading>
+        <RevealHeading>Countdown to Cyberstrike 2026</RevealHeading>
         <p style={{ fontWeight: 500, margin: 0 }}>
-          Mark your calendars for our Pre Event on 28th November, 2026.
+          Mark your calendars for our highly anticipated tech-fest &apos;Cyberstrike 2026&apos;
         </p>
         <div className="cd" role="timer">
           <div>

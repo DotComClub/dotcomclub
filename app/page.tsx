@@ -48,7 +48,7 @@ export default function Home() {
         {/* 2. Event Highlights */}
         <HighlightsSection />
 
-        {/* 3. Countdown to Pre Event 2026 */}
+        {/* 3. Countdown to Cyberstrike 2026 */}
         <CountdownSection />
 
         {/* 4. Scroll-Driven Word-by-Word Statement */}
