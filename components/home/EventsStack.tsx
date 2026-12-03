@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { RevealHeading } from "./RevealHeading";
+import { HACKATHON_REGISTRATION_URL } from "@/lib/event-links";
 
 interface EventItem {
   tag: string;
@@ -26,7 +27,7 @@ const EVENTS: EventItem[] = [
     tag: "Tech",
     title: "Hackathon",
     description: "24 hours, one problem, zero sleep.",
-    href: "/events",
+    href: HACKATHON_REGISTRATION_URL,
     bg: "#EDE5FF",
     color: "#1B1030",
   },

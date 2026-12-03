@@ -12,6 +12,7 @@ import gsap from "gsap";
 import { animate } from "motion";
 import "../cyberstrike-26/cyberstrike.css";
 import "./events.css";
+import { HACKATHON_REGISTRATION_URL } from "@/lib/event-links";
 
 const VS =
   "attribute vec2 a;varying vec2 vUv;void main(){vUv=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
@@ -922,8 +923,8 @@ const EventsPage = () => {
               Events
             </h1>
             <p className="pin">
-              Nineteen events on three channels. Pick a channel to see every event, its
-              rules and how to register.
+              Twenty events across four channels. Explore the channels or register for
+              the hackathon on Unstop.
             </p>
             <nav className="hub" aria-label="Event channels">
               <Link
@@ -985,6 +986,23 @@ const EventsPage = () => {
                   </i>
                 </span>
               </Link>
+              <a
+                className="hrow"
+                href={HACKATHON_REGISTRATION_URL}
+                style={{ "--i": 3, "--dx": ".4" } as React.CSSProperties}
+              >
+                <span className="hl">
+                  <span className="mono">Channel 04</span>
+                  <span className="nm">Hackathon</span>
+                </span>
+                <span className="hm">
+                  <span className="mono">1 event</span>
+                  <span className="hd">Powered by Unstop</span>
+                  <i className="ar" aria-hidden="true">
+                    ↗
+                  </i>
+                </span>
+              </a>
             </nav>
           </div>
         </section>

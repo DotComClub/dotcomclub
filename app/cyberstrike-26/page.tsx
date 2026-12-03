@@ -6,6 +6,7 @@ import { instrumentSerif, jetbrainsMono, vt323 } from "@/fonts/font";
 import gsap from "gsap";
 import { animate } from "motion";
 import "./cyberstrike.css";
+import { HACKATHON_REGISTRATION_URL } from "@/lib/event-links";
 
 const REG_URL = "/register";
 const FLAG = "cs26_intro_seen";
@@ -2080,7 +2081,7 @@ export default function Cyberstrike26Page() {
               <p>
                 Theme: Root Probe. Bring a team, break it open, build it back.
               </p>
-              <Link className="btn red mono" href="/events">
+              <Link className="btn red mono" href={HACKATHON_REGISTRATION_URL}>
                 Join the hackathon <span aria-hidden="true">↗</span>
               </Link>
             </div>
