@@ -10,6 +10,7 @@ import {
   jetbrainsMono,
   vt323,
 } from "@/fonts/font";
+import { usePrncCode } from "@/hooks/use-prnc-code";
 import "../../../cyberstrike-26/cyberstrike.css";
 import "../esports.css";
 import "./registration.css";
@@ -138,6 +139,9 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [codeType, setCodeType] = useState<"PRNC" | "CC">("PRNC");
+  const { reservation, isGenerating, generationError, ensurePrncCode } =
+    usePrncCode(codeType === "PRNC", gameSlug);
+  const [submittedCode, setSubmittedCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<string>("UPI");
   const [declaration, setDeclaration] = useState(false);
   const [uploadedFiles, setUploadedFiles] = useState<Record<string, string>>({});
@@ -226,10 +230,12 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
     const value = (name: string) => String(data.get(name) ?? "").trim();
 
     try {
-      const codeValue = value("codeValue");
-      if (!codeValue) {
-        throw new Error(`Enter your ${codeType} code.`);
+      const codeValue = codeType === "CC" ? value("codeValue") : "";
+      if (codeType === "CC" && !codeValue) {
+        throw new Error("Enter your CC code.");
       }
+      const prncReservation =
+        codeType === "PRNC" ? await ensurePrncCode() : null;
 
       const paymentScreenshotUrl = uploadedFiles.paymentScreenshot;
       if (!game.isFree && !paymentScreenshotUrl) {
@@ -280,23 +286,30 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
             collegeName: value(`player${playerNumber}CollegeName`),
           });
         }
-        await createRegistration({
+        const result = await createRegistration({
           game: game.title,
           codeType,
           codeValue,
+          ...(prncReservation
+            ? { prncReservationId: prncReservation.reservationId }
+            : {}),
           teamName: value("teamName"),
           players,
           ...paymentPayload,
         });
+        setSubmittedCode(result.codeValue);
       } else if (gameSlug === "clash-royale") {
         const collegeIdUrl = uploadedFiles.collegeIdPhoto;
         if (!collegeIdUrl) throw new Error("Upload your college ID photo.");
         const govtIdUrl = uploadedFiles.govtIdPhoto;
         if (!govtIdUrl) throw new Error("Upload your government ID photo.");
-        await createRegistration({
+        const result = await createRegistration({
           game: game.title,
           codeType,
           codeValue,
+          ...(prncReservation
+            ? { prncReservationId: prncReservation.reservationId }
+            : {}),
           name: value("name"),
           email: value("email"),
           phone: value("phone"),
@@ -307,15 +320,19 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
           govtIdUrl,
           ...paymentPayload,
         });
+        setSubmittedCode(result.codeValue);
       } else {
         const collegeIdUrl = uploadedFiles.collegeIdPhoto;
         if (!collegeIdUrl) throw new Error("Upload your college ID photo.");
         const govtIdUrl = uploadedFiles.govtIdPhoto;
         if (!govtIdUrl) throw new Error("Upload your government ID photo.");
-        await createRegistration({
+        const result = await createRegistration({
           game: game.title,
           codeType,
           codeValue,
+          ...(prncReservation
+            ? { prncReservationId: prncReservation.reservationId }
+            : {}),
           name: value("name"),
           email: value("email"),
           phone: value("phone"),
@@ -325,6 +342,7 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
           ...(gameSlug === "real-cricket" ? { ign: value("ign") } : {}),
           ...paymentPayload,
         });
+        setSubmittedCode(result.codeValue);
       }
       setSubmitted(true);
     } catch (submissionError) {
@@ -362,6 +380,11 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
             <span aria-hidden="true">✓</span>
             <h2 className="disp er-success-title" aria-label="Registration received">Registration received</h2>
             <p>Your {game.title} entry has been submitted successfully.</p>
+            {codeType === "PRNC" && (
+              <p>
+                Your generated PRNC code: <strong>{submittedCode}</strong>
+              </p>
+            )}
             <Link className="rgb" href="/events/esports"><span>Back to esports</span><b aria-hidden="true">↗</b></Link>
           </section>
         ) : (
@@ -396,17 +419,24 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
                   CC Code
                 </button>
               </div>
-              <input
-                name="codeValue"
-                type="text"
-                required
-                autoComplete="off"
-                placeholder={
-                  codeType === "PRNC"
-                    ? "Enter PRNC Code (e.g. PRNC-1042)"
-                    : "Enter Contingent Code (e.g. CC-JHC)"
-                }
-              />
+              {codeType === "PRNC" ? (
+                <div className="prnc-generated-code" aria-live="polite">
+                  <span>Generated PRNC Code</span>
+                  <strong>
+                    {isGenerating
+                      ? "Generating code..."
+                      : reservation?.codeValue ?? generationError}
+                  </strong>
+                </div>
+              ) : (
+                <input
+                  name="codeValue"
+                  type="text"
+                  required
+                  autoComplete="off"
+                  placeholder="Enter Contingent Code (e.g. CC-JHC)"
+                />
+              )}
             </div>
 
             {game.roster === "bgmi" && (

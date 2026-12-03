@@ -10,6 +10,7 @@ import {
   jetbrainsMono,
   vt323,
 } from "@/fonts/font";
+import { usePrncCode } from "@/hooks/use-prnc-code";
 import "../../../cyberstrike-26/cyberstrike.css";
 import "../../events.css";
 import "../../esports/esports.css";
@@ -329,6 +330,8 @@ export default function EventRegistrationPage({
 
   // Form State
   const [codeType, setCodeType] = useState<"PRNC" | "CC">("PRNC");
+  const { reservation, isGenerating, generationError, ensurePrncCode } =
+    usePrncCode(codeType === "PRNC", ev.id);
   const [beatDropFormat, setBeatDropFormat] = useState<"solo" | "team">("solo");
   const [beatDropTeamSize, setBeatDropTeamSize] = useState<number>(3);
   const [coutureTeamSize, setCoutureTeamSize] = useState<number>(8);
@@ -380,6 +383,7 @@ export default function EventRegistrationPage({
   // Submission State
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedCode, setSubmittedCode] = useState("");
   const [error, setError] = useState("");
 
   const createRegistration = useMutation(
@@ -467,7 +471,9 @@ export default function EventRegistrationPage({
 
     try {
       const collegeName = getVal("collegeName");
-      const codeValue = getVal("codeValue");
+      const codeValue = codeType === "CC" ? getVal("codeValue") : "";
+      const prncReservation =
+        codeType === "PRNC" ? await ensurePrncCode() : null;
       const teamName = isTeamEntry ? getVal("teamName") : undefined;
 
       // Extract participants
@@ -524,11 +530,14 @@ export default function EventRegistrationPage({
         govtIdUrl: uploadedFiles["p1_govtId"] || undefined,
       };
 
-      await createRegistration({
+      const result = await createRegistration({
         event: ev.title,
         collegeName,
         codeType,
         codeValue,
+        ...(prncReservation
+          ? { prncReservationId: prncReservation.reservationId }
+          : {}),
         ...(teamName ? { teamName } : {}),
         entryFormat: ev.isConditionalTeam ? beatDropFormat : ev.teamFormat,
         teamSize: String(totalParticipants),
@@ -553,10 +562,15 @@ export default function EventRegistrationPage({
         declarationAccepted: true,
       });
 
+      setSubmittedCode(result.codeValue);
       setSubmitted(true);
     } catch (err: unknown) {
       console.error("Submission error:", err);
-      setError("Registration could not be submitted. Please check the fields and try again.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Registration could not be submitted. Please check the fields and try again."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -610,6 +624,11 @@ export default function EventRegistrationPage({
             <h2 data-events-sl>Registration Received</h2>
             <div className="success-message">
               <p>{ev.confirmation}</p>
+              {codeType === "PRNC" && (
+                <p>
+                  Your generated PRNC code: <strong>{submittedCode}</strong>
+                </p>
+              )}
             </div>
             <Link className="rgb" href="/events/cultural">
               <span>
@@ -673,16 +692,23 @@ export default function EventRegistrationPage({
                       CC Code
                     </button>
                   </div>
-                  <input
-                    name="codeValue"
-                    type="text"
-                    required
-                    placeholder={
-                      codeType === "PRNC"
-                        ? "Enter PRNC Code (e.g. PRNC-1042)"
-                        : "Enter Contingent Code (e.g. CC-JHC)"
-                    }
-                  />
+                  {codeType === "PRNC" ? (
+                    <div className="prnc-generated-code" aria-live="polite">
+                      <span>Generated PRNC Code</span>
+                      <strong>
+                        {isGenerating
+                          ? "Generating code..."
+                          : reservation?.codeValue ?? generationError}
+                      </strong>
+                    </div>
+                  ) : (
+                    <input
+                      name="codeValue"
+                      type="text"
+                      required
+                      placeholder="Enter Contingent Code (e.g. CC-JHC)"
+                    />
+                  )}
                 </div>
               </div>
             </div>

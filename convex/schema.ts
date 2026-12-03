@@ -197,7 +197,9 @@ const applicationTables = {
     .index("by_game", ["game"])
     .index("by_email", ["email"])
     .index("by_phone", ["phone"])
-    .index("by_submitted", ["submittedAt"]),
+    .index("by_submitted", ["submittedAt"])
+    .index("by_code_type_value", ["codeType", "codeValue"])
+    .index("by_code_value", ["codeValue"]),
 
   popups: defineTable({
     title: v.string(),
@@ -256,7 +258,9 @@ const applicationTables = {
     .index("by_event", ["event"])
     .index("by_email", ["email"])
     .index("by_submitted", ["submittedAt"])
-    .index("by_verification", ["verificationStatus"]),
+    .index("by_verification", ["verificationStatus"])
+    .index("by_code_type_value", ["codeType", "codeValue"])
+    .index("by_code_value", ["codeValue"]),
 
   technicalRegistrations: defineTable({
     event: v.string(),
@@ -301,7 +305,21 @@ const applicationTables = {
     .index("by_event", ["event"])
     .index("by_email", ["email"])
     .index("by_submitted", ["submittedAt"])
-    .index("by_verification", ["verificationStatus"]),
+    .index("by_verification", ["verificationStatus"])
+    .index("by_code_type_value", ["codeType", "codeValue"])
+    .index("by_code_value", ["codeValue"]),
+
+  prncCodeCounters: defineTable({
+    scope: v.string(),
+    lastIssued: v.number(),
+  }).index("by_scope", ["scope"]),
+
+  registrationCodeClaims: defineTable({
+    codeType: v.string(),
+    codeValue: v.string(),
+    createdAt: v.number(),
+    claimedAt: v.optional(v.number()),
+  }).index("by_code_value", ["codeValue"]),
 };
 
 export default defineSchema({

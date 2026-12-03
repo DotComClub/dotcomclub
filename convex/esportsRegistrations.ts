@@ -1,11 +1,16 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import {
+  getUniqueRegistrationCode,
+  preserveRegistrationCode,
+} from "./lib/prncCodes";
 
 export const createRegistration = mutation({
   args: {
     game: v.string(),
     codeType: v.string(), // "PRNC" | "CC"
     codeValue: v.string(),
+    prncReservationId: v.optional(v.id("registrationCodeClaims")),
     name: v.optional(v.string()),
     email: v.optional(v.string()),
     phone: v.optional(v.string()),
@@ -34,11 +39,21 @@ export const createRegistration = mutation({
     declarationAccepted: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    return await ctx.db.insert("esportsRegistrations", {
-      ...args,
+    const codeValue = await getUniqueRegistrationCode(
+      ctx,
+      args.codeType,
+      args.codeValue,
+      args.prncReservationId
+    );
+    const registrationArgs = { ...args };
+    delete registrationArgs.prncReservationId;
+    const id = await ctx.db.insert("esportsRegistrations", {
+      ...registrationArgs,
+      codeValue,
       submittedAt: Date.now(),
       verificationStatus: "pending",
     });
+    return { id, codeValue };
   },
 });
 
@@ -56,6 +71,14 @@ export const listRegistrations = query({
 export const deleteRegistration = mutation({
   args: { id: v.id("esportsRegistrations") },
   handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (registration) {
+      await preserveRegistrationCode(
+        ctx,
+        registration.codeType,
+        registration.codeValue
+      );
+    }
     await ctx.db.delete(args.id);
   },
 });

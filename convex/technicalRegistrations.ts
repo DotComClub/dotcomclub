@@ -5,6 +5,10 @@ import {
   TECHNICAL_EVENT_TITLES,
   TECHNICAL_EVENT_TITLE_SET,
 } from "./technicalEventNames";
+import {
+  getUniqueRegistrationCode,
+  preserveRegistrationCode,
+} from "./lib/prncCodes";
 
 const participantValidator = v.object({
   role: v.string(),
@@ -21,6 +25,7 @@ const registrationFields = {
   collegeName: v.string(),
   codeType: v.string(),
   codeValue: v.string(),
+  prncReservationId: v.optional(v.id("registrationCodeClaims")),
   teamName: v.optional(v.string()),
   entryFormat: v.optional(v.string()),
   teamSize: v.optional(v.string()),
@@ -46,11 +51,21 @@ export const createTechnicalRegistration = mutation({
       throw new Error("Unknown technical event.");
     }
 
-    return await ctx.db.insert("technicalRegistrations", {
-      ...args,
+    const codeValue = await getUniqueRegistrationCode(
+      ctx,
+      args.codeType,
+      args.codeValue,
+      args.prncReservationId
+    );
+    const registrationArgs = { ...args };
+    delete registrationArgs.prncReservationId;
+    const id = await ctx.db.insert("technicalRegistrations", {
+      ...registrationArgs,
+      codeValue,
       submittedAt: Date.now(),
       verificationStatus: "pending",
     });
+    return { id, codeValue };
   },
 });
 
@@ -93,6 +108,14 @@ export const deleteTechnicalRegistration = mutation({
     id: v.id("technicalRegistrations"),
   },
   handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (registration) {
+      await preserveRegistrationCode(
+        ctx,
+        registration.codeType,
+        registration.codeValue
+      );
+    }
     await ctx.db.delete(args.id);
   },
 });
@@ -109,6 +132,11 @@ export const deleteLegacyTechnicalRegistration = mutation({
     ) {
       throw new Error("This is not a legacy technical registration.");
     }
+    await preserveRegistrationCode(
+      ctx,
+      registration.codeType,
+      registration.codeValue
+    );
     await ctx.db.delete(args.id);
   },
 });

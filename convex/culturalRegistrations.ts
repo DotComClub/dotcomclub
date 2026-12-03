@@ -1,6 +1,10 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { TECHNICAL_EVENT_TITLE_SET } from "./technicalEventNames";
+import {
+  getUniqueRegistrationCode,
+  preserveRegistrationCode,
+} from "./lib/prncCodes";
 
 export const createCulturalRegistration = mutation({
   args: {
@@ -8,6 +12,7 @@ export const createCulturalRegistration = mutation({
     collegeName: v.string(),
     codeType: v.string(), // "PRNC" | "CC"
     codeValue: v.string(),
+    prncReservationId: v.optional(v.id("registrationCodeClaims")),
     teamName: v.optional(v.string()),
     entryFormat: v.optional(v.string()),
     teamSize: v.optional(v.string()),
@@ -37,6 +42,12 @@ export const createCulturalRegistration = mutation({
     declarationAccepted: v.boolean(),
   },
   handler: async (ctx, args) => {
+    const codeValue = await getUniqueRegistrationCode(
+      ctx,
+      args.codeType,
+      args.codeValue,
+      args.prncReservationId
+    );
     const participants = args.participants?.map((participant) => ({
       role: participant.role,
       name: participant.name,
@@ -55,7 +66,7 @@ export const createCulturalRegistration = mutation({
       event: args.event,
       collegeName: args.collegeName,
       codeType: args.codeType,
-      codeValue: args.codeValue,
+      codeValue,
       ...(args.teamName ? { teamName: args.teamName } : {}),
       ...(args.entryFormat ? { entryFormat: args.entryFormat } : {}),
       ...(args.teamSize ? { teamSize: args.teamSize } : {}),
@@ -83,10 +94,12 @@ export const createCulturalRegistration = mutation({
     } as const;
 
     if (TECHNICAL_EVENT_TITLE_SET.has(args.event)) {
-      return await ctx.db.insert("technicalRegistrations", registration);
+      const id = await ctx.db.insert("technicalRegistrations", registration);
+      return { id, codeValue };
     }
 
-    return await ctx.db.insert("culturalRegistrations", registration);
+    const id = await ctx.db.insert("culturalRegistrations", registration);
+    return { id, codeValue };
   },
 });
 
@@ -111,6 +124,14 @@ export const listCulturalRegistrations = query({
 export const deleteCulturalRegistration = mutation({
   args: { id: v.id("culturalRegistrations") },
   handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (registration) {
+      await preserveRegistrationCode(
+        ctx,
+        registration.codeType,
+        registration.codeValue
+      );
+    }
     await ctx.db.delete(args.id);
   },
 });

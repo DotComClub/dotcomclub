@@ -303,6 +303,27 @@
   text-transform: uppercase;
 }
 
+.cultural-registration .prnc-generated-code {
+  display: grid;
+  min-height: 52px;
+  align-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: #0d0920;
+  padding: 8px 16px;
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.cultural-registration .prnc-generated-code span {
+  color: var(--dim);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .cultural-registration .er-field.full {
   grid-column: 1 / -1;
 }

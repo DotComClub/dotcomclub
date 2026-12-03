@@ -10,6 +10,7 @@ import {
   jetbrainsMono,
   vt323,
 } from "@/fonts/font";
+import { usePrncCode } from "@/hooks/use-prnc-code";
 import "../../../cyberstrike-26/cyberstrike.css";
 import "../../events.css";
 import "../../esports/esports.css";
@@ -31,6 +32,8 @@ export default function TechEventRegistrationPage({
   // Form State
   const [collegeName, setCollegeName] = useState("");
   const [codeType, setCodeType] = useState<"PRNC" | "CC">("PRNC");
+  const { reservation, isGenerating, generationError, ensurePrncCode } =
+    usePrncCode(codeType === "PRNC", ev.id);
   const [paymentMethod, setPaymentMethod] = useState<string>("UPI");
   const [declaration, setDeclaration] = useState(false);
 
@@ -51,6 +54,7 @@ export default function TechEventRegistrationPage({
   // Submission State
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedCode, setSubmittedCode] = useState("");
   const [error, setError] = useState("");
 
   const createRegistration = useMutation(
@@ -60,6 +64,7 @@ export default function TechEventRegistrationPage({
   // Reset transient state when switching between sub-events
   useEffect(() => {
     setSubmitted(false);
+    setSubmittedCode("");
     setError("");
     setDeclaration(false);
     setUploadedFiles({});
@@ -202,7 +207,9 @@ export default function TechEventRegistrationPage({
 
     try {
       const institution = getVal("collegeName");
-      const codeValue = getVal("codeValue");
+      const codeValue = codeType === "CC" ? getVal("codeValue") : "";
+      const prncReservation =
+        codeType === "PRNC" ? await ensurePrncCode() : null;
       const teamName = isTeamEntry ? getVal("teamName") : undefined;
 
       const participantsList = [];
@@ -234,11 +241,14 @@ export default function TechEventRegistrationPage({
 
       const p1 = participantsList[0];
 
-      await createRegistration({
+      const result = await createRegistration({
         event: ev.title,
         collegeName: institution,
         codeType,
         codeValue,
+        ...(prncReservation
+          ? { prncReservationId: prncReservation.reservationId }
+          : {}),
         ...(teamName ? { teamName } : {}),
         entryFormat: ev.teamFormat,
         teamSize: String(totalParticipants),
@@ -263,6 +273,7 @@ export default function TechEventRegistrationPage({
         declarationAccepted: true,
       });
 
+      setSubmittedCode(result.codeValue);
       setSubmitted(true);
     } catch (err: unknown) {
       console.error("Submission error:", err);
@@ -329,6 +340,11 @@ export default function TechEventRegistrationPage({
             <h2 data-events-sl>Registration Received</h2>
             <div className="success-message">
               <p>{ev.confirmation}</p>
+              {codeType === "PRNC" && (
+                <p>
+                  Your generated PRNC code: <strong>{submittedCode}</strong>
+                </p>
+              )}
             </div>
             <Link className="rgb" href="/events/technical">
               <span>
@@ -392,16 +408,23 @@ export default function TechEventRegistrationPage({
                       CC Code
                     </button>
                   </div>
-                  <input
-                    name="codeValue"
-                    type="text"
-                    required
-                    placeholder={
-                      codeType === "PRNC"
-                        ? "Enter PRNC Code"
-                        : "Enter CC (Contingent) Code"
-                    }
-                  />
+                  {codeType === "PRNC" ? (
+                    <div className="prnc-generated-code" aria-live="polite">
+                      <span>Generated PRNC Code</span>
+                      <strong>
+                        {isGenerating
+                          ? "Generating code..."
+                          : reservation?.codeValue ?? generationError}
+                      </strong>
+                    </div>
+                  ) : (
+                    <input
+                      name="codeValue"
+                      type="text"
+                      required
+                      placeholder="Enter CC (Contingent) Code"
+                    />
+                  )}
                 </div>
               </div>
             </div>
