@@ -26,7 +26,7 @@ const SQUAD_MEMBERS = [
     photo: "/images/team-core/mayuresh-deshpande.jpg",
   },
   {
-    name: "Insiya Amrelivala",
+    name: "Insiya Amreliwala",
     role: "Marketing Coordinator",
     photo: "/images/team-core/insiya-amrelivala.jpg",
   },
