@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminLogin } from "@/components/admin-login";
+import { RegistrationActions } from "@/components/admin/registration-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,8 +9,9 @@ import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
-import { CalendarDays, Download, LogOut, Trash2 } from "lucide-react";
+import { CalendarDays, Download, LogOut } from "lucide-react";
 import { TECHNICAL_EVENT_TITLES } from "@/lib/technical-events";
+import { toast } from "sonner";
 
 export default function AdminCulturalRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
@@ -22,6 +24,12 @@ export default function AdminCulturalRegistrations() {
   );
   const deleteRegistration = useMutation(
     api.culturalRegistrations.deleteCulturalRegistration
+  );
+  const updateRegistration = useMutation(
+    api.culturalRegistrations.updateCulturalRegistration
+  );
+  const updateStatus = useMutation(
+    api.culturalRegistrations.updateCulturalRegistrationStatus
   );
 
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
@@ -108,9 +116,21 @@ export default function AdminCulturalRegistrations() {
     URL.revokeObjectURL(url);
   };
 
-  const remove = async (id: Id<"culturalRegistrations">) => {
-    if (!window.confirm("Delete this cultural registration?")) return;
-    await deleteRegistration({ id });
+  const changeStatus = async (
+    id: Id<"culturalRegistrations">,
+    value: string
+  ) => {
+    if (value !== "pending" && value !== "verified" && value !== "rejected") {
+      return;
+    }
+
+    try {
+      await updateStatus({ id, status: value });
+      toast.success("Registration status updated.");
+    } catch (error) {
+      console.error("Failed to update cultural registration status:", error);
+      toast.error("Could not update registration status.");
+    }
   };
 
   const DocumentLink = ({
@@ -206,20 +226,45 @@ export default function AdminCulturalRegistrations() {
                             : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary">
-                          {registration.verificationStatus}
-                        </Badge>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="outline"
-                          className="border-red-500/30 text-red-400"
-                          onClick={() => remove(registration._id)}
-                          aria-label={`Delete ${registration.event} registration`}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          aria-label={`Update status for ${registration.event}`}
+                          value={registration.verificationStatus}
+                          onChange={(event) =>
+                            changeStatus(registration._id, event.target.value)
+                          }
+                          className="h-9 rounded-md border border-white/15 bg-gray-900 px-2 text-sm text-white"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                          <option value="pending">Pending</option>
+                          <option value="verified">Approved</option>
+                          <option value="rejected">Rejected</option>
+                        </select>
+                        <RegistrationActions
+                          title={registration.event}
+                          fields={(() => {
+                            const {
+                              _id,
+                              _creationTime,
+                              submittedAt,
+                              verificationStatus,
+                              ...fields
+                            } = registration;
+                            void _id;
+                            void _creationTime;
+                            void submittedAt;
+                            void verificationStatus;
+                            return fields;
+                          })()}
+                          onSave={(updates) =>
+                            updateRegistration({
+                              id: registration._id,
+                              updates,
+                            })
+                          }
+                          onDelete={() =>
+                            deleteRegistration({ id: registration._id })
+                          }
+                        />
                       </div>
                     </div>
 

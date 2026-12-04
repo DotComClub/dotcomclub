@@ -176,3 +176,39 @@ export async function preserveRegistrationCode(
     claimedAt: Date.now(),
   });
 }
+
+export async function updateRegistrationCode(
+  ctx: MutationCtx,
+  current: { codeType?: string; codeValue?: string },
+  nextCodeType: string | undefined,
+  nextCodeValue: string | undefined
+) {
+  const codeType = nextCodeType ?? current.codeType;
+  const codeValue = nextCodeValue ?? current.codeValue;
+
+  if (
+    codeType === current.codeType &&
+    codeValue === current.codeValue
+  ) {
+    return {};
+  }
+
+  if (codeType === "PRNC") {
+    const reservation = await reservePrncCode(ctx);
+    await claimPrncCode(ctx, reservation.reservationId);
+    await preserveRegistrationCode(ctx, current.codeType, current.codeValue);
+    return { codeType, codeValue: reservation.codeValue };
+  }
+
+  if (codeType === "CC") {
+    const updatedCodeValue = await getUniqueRegistrationCode(
+      ctx,
+      codeType,
+      codeValue ?? ""
+    );
+    await preserveRegistrationCode(ctx, current.codeType, current.codeValue);
+    return { codeType, codeValue: updatedCodeValue };
+  }
+
+  throw new Error("Registration code type must be PRNC or CC.");
+}

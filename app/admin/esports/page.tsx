@@ -1,19 +1,26 @@
 "use client";
 
 import { AdminLogin } from "@/components/admin-login";
-import { Badge } from "@/components/ui/badge";
+import { RegistrationActions } from "@/components/admin/registration-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
-import { Download, Gamepad2, LogOut, Trash2 } from "lucide-react";
+import { Download, Gamepad2, LogOut } from "lucide-react";
+import { toast } from "sonner";
 
 export default function AdminEsportsRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
   const registrations = useQuery(api.esportsRegistrations.listRegistrations);
   const deleteRegistration = useMutation(api.esportsRegistrations.deleteRegistration);
+  const updateRegistration = useMutation(
+    api.esportsRegistrations.updateRegistration
+  );
+  const updateStatus = useMutation(
+    api.esportsRegistrations.updateRegistrationStatus
+  );
 
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
 
@@ -80,9 +87,23 @@ export default function AdminEsportsRegistrations() {
     URL.revokeObjectURL(url);
   };
 
-  const remove = async (id: Id<"esportsRegistrations">) => {
-    if (!window.confirm("Delete this esports registration?")) return;
-    await deleteRegistration({ id });
+  const changeStatus = async (
+    id: Id<"esportsRegistrations">,
+    value: string
+  ) => {
+    if (value !== "pending" && value !== "verified" && value !== "rejected") {
+      return;
+    }
+
+    try {
+      await updateStatus({ id, status: value });
+      toast.success("Registration status updated.");
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Unexpected server error.";
+      console.warn("Failed to update esports registration status:", error);
+      toast.error(`Could not update registration status: ${message}`);
+    }
   };
 
   return (
@@ -281,19 +302,46 @@ export default function AdminEsportsRegistrations() {
                           {new Date(registration.submittedAt).toLocaleString()}
                         </td>
                         <td className="p-3">
-                          <Badge variant="secondary">{registration.verificationStatus}</Badge>
+                          <select
+                            aria-label={`Update status for ${registration.game}`}
+                            value={registration.verificationStatus}
+                            onChange={(event) =>
+                              changeStatus(registration._id, event.target.value)
+                            }
+                            className="h-9 rounded-md border border-white/15 bg-gray-900 px-2 text-sm text-white"
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="verified">Approved</option>
+                            <option value="rejected">Rejected</option>
+                          </select>
                         </td>
                         <td className="p-3">
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="outline"
-                            className="border-red-500/30 text-red-400"
-                            onClick={() => remove(registration._id)}
-                            aria-label={`Delete ${registration.game} registration`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          <RegistrationActions
+                            title={registration.game}
+                            fields={(() => {
+                              const {
+                                _id,
+                                _creationTime,
+                                submittedAt,
+                                verificationStatus,
+                                ...fields
+                              } = registration;
+                              void _id;
+                              void _creationTime;
+                              void submittedAt;
+                              void verificationStatus;
+                              return fields;
+                            })()}
+                            onSave={(updates) =>
+                              updateRegistration({
+                                id: registration._id,
+                                updates,
+                              })
+                            }
+                            onDelete={() =>
+                              deleteRegistration({ id: registration._id })
+                            }
+                          />
                         </td>
                       </tr>
                     ))}

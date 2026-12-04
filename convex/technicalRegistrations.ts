@@ -8,7 +8,9 @@ import {
 import {
   getUniqueRegistrationCode,
   preserveRegistrationCode,
+  updateRegistrationCode,
 } from "./lib/prncCodes";
+import { eventRegistrationUpdateValidator } from "./registrationValidators";
 
 const participantValidator = v.object({
   role: v.string(),
@@ -103,6 +105,46 @@ export const listTechnicalRegistrations = query({
   },
 });
 
+export const updateTechnicalRegistration = mutation({
+  args: {
+    id: v.id("technicalRegistrations"),
+    updates: eventRegistrationUpdateValidator,
+  },
+  handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (!registration) throw new Error("Technical registration not found.");
+    if (
+      args.updates.event !== undefined &&
+      !TECHNICAL_EVENT_TITLE_SET.has(args.updates.event)
+    ) {
+      throw new Error("This is not a technical event.");
+    }
+
+    const { codeType, codeValue, ...updates } = args.updates;
+    const codeUpdates = await updateRegistrationCode(
+      ctx,
+      registration,
+      codeType,
+      codeValue
+    );
+    await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
+  },
+});
+
+export const updateTechnicalRegistrationStatus = mutation({
+  args: {
+    id: v.id("technicalRegistrations"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("verified"),
+      v.literal("rejected")
+    ),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.id, { verificationStatus: args.status });
+  },
+});
+
 export const deleteTechnicalRegistration = mutation({
   args: {
     id: v.id("technicalRegistrations"),
@@ -117,6 +159,58 @@ export const deleteTechnicalRegistration = mutation({
       );
     }
     await ctx.db.delete(args.id);
+  },
+});
+
+export const updateLegacyTechnicalRegistration = mutation({
+  args: {
+    id: v.id("culturalRegistrations"),
+    updates: eventRegistrationUpdateValidator,
+  },
+  handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (
+      !registration ||
+      !TECHNICAL_EVENT_TITLE_SET.has(registration.event)
+    ) {
+      throw new Error("This is not a legacy technical registration.");
+    }
+    if (
+      args.updates.event !== undefined &&
+      !TECHNICAL_EVENT_TITLE_SET.has(args.updates.event)
+    ) {
+      throw new Error("This is not a technical event.");
+    }
+
+    const { codeType, codeValue, ...updates } = args.updates;
+    const codeUpdates = await updateRegistrationCode(
+      ctx,
+      registration,
+      codeType,
+      codeValue
+    );
+    await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
+  },
+});
+
+export const updateLegacyTechnicalRegistrationStatus = mutation({
+  args: {
+    id: v.id("culturalRegistrations"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("verified"),
+      v.literal("rejected")
+    ),
+  },
+  handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (
+      !registration ||
+      !TECHNICAL_EVENT_TITLE_SET.has(registration.event)
+    ) {
+      throw new Error("This is not a legacy technical registration.");
+    }
+    await ctx.db.patch(args.id, { verificationStatus: args.status });
   },
 });
 

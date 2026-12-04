@@ -4,7 +4,9 @@ import { TECHNICAL_EVENT_TITLE_SET } from "./technicalEventNames";
 import {
   getUniqueRegistrationCode,
   preserveRegistrationCode,
+  updateRegistrationCode,
 } from "./lib/prncCodes";
+import { eventRegistrationUpdateValidator } from "./registrationValidators";
 
 export const createCulturalRegistration = mutation({
   args: {
@@ -118,6 +120,52 @@ export const listCulturalRegistrations = query({
       .withIndex("by_submitted")
       .order("desc")
       .collect();
+  },
+});
+
+export const updateCulturalRegistration = mutation({
+  args: {
+    id: v.id("culturalRegistrations"),
+    updates: eventRegistrationUpdateValidator,
+  },
+  handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (!registration || TECHNICAL_EVENT_TITLE_SET.has(registration.event)) {
+      throw new Error("Cultural registration not found.");
+    }
+    if (
+      args.updates.event !== undefined &&
+      TECHNICAL_EVENT_TITLE_SET.has(args.updates.event)
+    ) {
+      throw new Error("Technical registrations cannot be moved to cultural events.");
+    }
+
+    const { codeType, codeValue, ...updates } = args.updates;
+    const codeUpdates = await updateRegistrationCode(
+      ctx,
+      registration,
+      codeType,
+      codeValue
+    );
+    await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
+  },
+});
+
+export const updateCulturalRegistrationStatus = mutation({
+  args: {
+    id: v.id("culturalRegistrations"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("verified"),
+      v.literal("rejected")
+    ),
+  },
+  handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (!registration || TECHNICAL_EVENT_TITLE_SET.has(registration.event)) {
+      throw new Error("Cultural registration not found.");
+    }
+    await ctx.db.patch(args.id, { verificationStatus: args.status });
   },
 });
 

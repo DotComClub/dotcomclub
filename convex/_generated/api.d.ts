@@ -19,6 +19,7 @@ import type * as polls from "../polls.js";
 import type * as popups from "../popups.js";
 import type * as prncCodes from "../prncCodes.js";
 import type * as registration from "../registration.js";
+import type * as registrationValidators from "../registrationValidators.js";
 import type * as sonyRegistrations from "../sonyRegistrations.js";
 import type * as technicalEventNames from "../technicalEventNames.js";
 import type * as technicalRegistrations from "../technicalRegistrations.js";
@@ -29,14 +30,6 @@ import type {
   FunctionReference,
 } from "convex/server";
 
-/**
- * A utility for referencing Convex functions in your app's API.
- *
- * Usage:
- * ```js
- * const myFunctionReference = api.myModule.myFunction;
- * ```
- */
 declare const fullApi: ApiFromModules<{
   clRegistrations: typeof clRegistrations;
   contact: typeof contact;
@@ -49,18 +42,35 @@ declare const fullApi: ApiFromModules<{
   popups: typeof popups;
   prncCodes: typeof prncCodes;
   registration: typeof registration;
+  registrationValidators: typeof registrationValidators;
   sonyRegistrations: typeof sonyRegistrations;
   technicalEventNames: typeof technicalEventNames;
   technicalRegistrations: typeof technicalRegistrations;
 }>;
-declare const fullApiWithMounts: typeof fullApi;
 
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
 export declare const api: FilterApi<
-  typeof fullApiWithMounts,
+  typeof fullApi,
   FunctionReference<any, "public">
 >;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
 export declare const internal: FilterApi<
-  typeof fullApiWithMounts,
+  typeof fullApi,
   FunctionReference<any, "internal">
 >;
 

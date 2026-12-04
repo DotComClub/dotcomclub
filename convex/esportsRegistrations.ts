@@ -3,7 +3,9 @@ import { mutation, query } from "./_generated/server";
 import {
   getUniqueRegistrationCode,
   preserveRegistrationCode,
+  updateRegistrationCode,
 } from "./lib/prncCodes";
+import { esportsRegistrationUpdateValidator } from "./registrationValidators";
 
 export const createRegistration = mutation({
   args: {
@@ -65,6 +67,44 @@ export const listRegistrations = query({
       .withIndex("by_submitted")
       .order("desc")
       .collect();
+  },
+});
+
+export const updateRegistration = mutation({
+  args: {
+    id: v.id("esportsRegistrations"),
+    updates: esportsRegistrationUpdateValidator,
+  },
+  handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (!registration) throw new Error("Esports registration not found.");
+
+    const { codeType, codeValue, ...updates } = args.updates;
+    const codeUpdates = await updateRegistrationCode(
+      ctx,
+      registration,
+      codeType,
+      codeValue
+    );
+    await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
+  },
+});
+
+export const updateRegistrationStatus = mutation({
+  args: {
+    id: v.id("esportsRegistrations"),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("verified"),
+      v.literal("rejected")
+    ),
+  },
+  handler: async (ctx, args) => {
+    const registration = await ctx.db.get(args.id);
+    if (!registration) {
+      throw new Error("Esports registration not found. Refresh and try again.");
+    }
+    await ctx.db.patch(args.id, { verificationStatus: args.status });
   },
 });
 

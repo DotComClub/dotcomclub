@@ -1,14 +1,15 @@
 "use client";
 
 import { AdminLogin } from "@/components/admin-login";
+import { RegistrationActions } from "@/components/admin/registration-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
-import { Code2, Download, LogOut, Trash2 } from "lucide-react";
+import { Code2, Download, LogOut } from "lucide-react";
+import { toast } from "sonner";
 
 export default function AdminTechnicalRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
@@ -20,6 +21,18 @@ export default function AdminTechnicalRegistrations() {
   );
   const deleteLegacyRegistration = useMutation(
     api.technicalRegistrations.deleteLegacyTechnicalRegistration
+  );
+  const updateRegistration = useMutation(
+    api.technicalRegistrations.updateTechnicalRegistration
+  );
+  const updateLegacyRegistration = useMutation(
+    api.technicalRegistrations.updateLegacyTechnicalRegistration
+  );
+  const updateRegistrationStatus = useMutation(
+    api.technicalRegistrations.updateTechnicalRegistrationStatus
+  );
+  const updateLegacyStatus = useMutation(
+    api.technicalRegistrations.updateLegacyTechnicalRegistrationStatus
   );
 
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
@@ -106,14 +119,25 @@ export default function AdminTechnicalRegistrations() {
     URL.revokeObjectURL(url);
   };
 
-  const remove = async (id: Id<"technicalRegistrations">) => {
-    if (!window.confirm("Delete this technical registration?")) return;
-    await deleteRegistration({ id });
-  };
+  const changeStatus = async (
+    registration: NonNullable<typeof registrations>[number],
+    value: string
+  ) => {
+    if (value !== "pending" && value !== "verified" && value !== "rejected") {
+      return;
+    }
 
-  const removeLegacy = async (id: Id<"culturalRegistrations">) => {
-    if (!window.confirm("Delete this technical registration?")) return;
-    await deleteLegacyRegistration({ id });
+    try {
+      if (registration.source === "legacy") {
+        await updateLegacyStatus({ id: registration._id, status: value });
+      } else {
+        await updateRegistrationStatus({ id: registration._id, status: value });
+      }
+      toast.success("Registration status updated.");
+    } catch (error) {
+      console.error("Failed to update technical registration status:", error);
+      toast.error("Could not update registration status.");
+    }
   };
 
   const DocumentLink = ({ url, alt }: { url?: string; alt: string }) => {
@@ -203,24 +227,78 @@ export default function AdminTechnicalRegistrations() {
                             : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="secondary">
-                          {registration.verificationStatus}
-                        </Badge>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="outline"
-                          className="border-red-500/30 text-red-400"
-                          onClick={() =>
-                            registration.source === "legacy"
-                              ? removeLegacy(registration._id)
-                              : remove(registration._id)
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select
+                          aria-label={`Update status for ${registration.event}`}
+                          value={registration.verificationStatus}
+                          onChange={(event) =>
+                            changeStatus(registration, event.target.value)
                           }
-                          aria-label={`Delete ${registration.event} registration`}
+                          className="h-9 rounded-md border border-white/15 bg-gray-900 px-2 text-sm text-white"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                          <option value="pending">Pending</option>
+                          <option value="verified">Approved</option>
+                          <option value="rejected">Rejected</option>
+                        </select>
+                        {registration.source === "legacy" ? (
+                          <RegistrationActions
+                            title={registration.event}
+                            fields={(() => {
+                              const {
+                                _id,
+                                _creationTime,
+                                submittedAt,
+                                verificationStatus,
+                                source,
+                                ...fields
+                              } = registration;
+                              void _id;
+                              void _creationTime;
+                              void submittedAt;
+                              void verificationStatus;
+                              void source;
+                              return fields;
+                            })()}
+                            onSave={(updates) =>
+                              updateLegacyRegistration({
+                                id: registration._id,
+                                updates,
+                              })
+                            }
+                            onDelete={() =>
+                              deleteLegacyRegistration({ id: registration._id })
+                            }
+                          />
+                        ) : (
+                          <RegistrationActions
+                            title={registration.event}
+                            fields={(() => {
+                              const {
+                                _id,
+                                _creationTime,
+                                submittedAt,
+                                verificationStatus,
+                                source,
+                                ...fields
+                              } = registration;
+                              void _id;
+                              void _creationTime;
+                              void submittedAt;
+                              void verificationStatus;
+                              void source;
+                              return fields;
+                            })()}
+                            onSave={(updates) =>
+                              updateRegistration({
+                                id: registration._id,
+                                updates,
+                              })
+                            }
+                            onDelete={() =>
+                              deleteRegistration({ id: registration._id })
+                            }
+                          />
+                        )}
                       </div>
                     </div>
 
