@@ -8,33 +8,64 @@ const PRNC_CODE_PATTERN = /^PRNC-(\d+)$/i;
 async function codeValueIsInUse(
   ctx: MutationCtx,
   codeValue: string,
-  exceptReservationId?: Id<"registrationCodeClaims">
+  exceptReservationId?: Id<"registrationCodeClaims">,
+  registrationScope?: string
 ) {
   const [cultural, technical, esports, claims] = await Promise.all([
     ctx.db
       .query("culturalRegistrations")
       .withIndex("by_code_value", (q) => q.eq("codeValue", codeValue))
-      .first(),
+      .collect(),
     ctx.db
       .query("technicalRegistrations")
       .withIndex("by_code_value", (q) => q.eq("codeValue", codeValue))
-      .first(),
+      .collect(),
     ctx.db
       .query("esportsRegistrations")
       .withIndex("by_code_value", (q) => q.eq("codeValue", codeValue))
-      .first(),
+      .collect(),
     ctx.db
       .query("registrationCodeClaims")
       .withIndex("by_code_value", (q) => q.eq("codeValue", codeValue))
       .collect(),
   ]);
 
-  return Boolean(
-    cultural ||
-      technical ||
-      esports ||
-      claims.some((claim) => claim._id !== exceptReservationId)
+  const registrations = [
+    ...cultural.map((registration) => ({
+      codeType: registration.codeType,
+      registrationScope: registration.event,
+    })),
+    ...technical.map((registration) => ({
+      codeType: registration.codeType,
+      registrationScope: registration.event,
+    })),
+    ...esports.map((registration) => ({
+      codeType: registration.codeType,
+      registrationScope: registration.game,
+    })),
+  ];
+
+  if (registrationScope === undefined) {
+    return registrations.length > 0 || claims.length > 0;
+  }
+
+  const registrationInUse = registrations.some(
+    (registration) =>
+      registration.codeType !== "CC" ||
+      registration.registrationScope === registrationScope
   );
+  const claimInUse = claims.some((claim) => {
+    if (claim._id === exceptReservationId) return false;
+    if (claim.codeType !== "CC") return true;
+    if (claim.registrationScope !== undefined) {
+      return claim.registrationScope === registrationScope;
+    }
+
+    // Legacy CC claims have no scope; a matching registration supplies it.
+    return registrations.length === 0;
+  });
+
+  return registrationInUse || claimInUse;
 }
 
 export async function reservePrncCode(ctx: MutationCtx) {
@@ -121,7 +152,8 @@ export async function getUniqueRegistrationCode(
   ctx: MutationCtx,
   codeType: string,
   submittedCode: string,
-  reservationId?: Id<"registrationCodeClaims">
+  reservationId?: Id<"registrationCodeClaims">,
+  registrationScope?: string
 ) {
   const codeValue =
     codeType === "PRNC"
@@ -133,21 +165,30 @@ export async function getUniqueRegistrationCode(
   if (!codeValue || !codeValue.trim() || codeValue !== codeValue.trim()) {
     throw new Error("Enter a valid registration code.");
   }
+  if (codeType === "CC" && !registrationScope) {
+    throw new Error("Registration event is required for a contingent code.");
+  }
 
   if (
     await codeValueIsInUse(
       ctx,
       codeValue,
-      codeType === "PRNC" ? reservationId : undefined
+      codeType === "PRNC" ? reservationId : undefined,
+      codeType === "CC" ? registrationScope : undefined
     )
   ) {
-    throw new Error("This registration code has already been used.");
+    throw new Error(
+      codeType === "CC"
+        ? "This contingent code has already been used for this event."
+        : "This PRNC code has already been used."
+    );
   }
 
   if (codeType === "CC") {
     await ctx.db.insert("registrationCodeClaims", {
       codeType,
       codeValue,
+      registrationScope,
       createdAt: Date.now(),
       claimedAt: Date.now(),
     });
@@ -159,19 +200,45 @@ export async function getUniqueRegistrationCode(
 export async function preserveRegistrationCode(
   ctx: MutationCtx,
   codeType: string | undefined,
-  codeValue: string | undefined
+  codeValue: string | undefined,
+  registrationScope?: string
 ) {
   if (!codeType || !codeValue) return;
 
-  const existingClaim = await ctx.db
+  const existingClaims = await ctx.db
     .query("registrationCodeClaims")
     .withIndex("by_code_value", (q) => q.eq("codeValue", codeValue))
-    .first();
-  if (existingClaim) return;
+    .collect();
+
+  if (codeType === "CC") {
+    if (!registrationScope) {
+      throw new Error("Registration event is required for a contingent code.");
+    }
+    if (
+      existingClaims.some(
+        (claim) =>
+          claim.codeType === "CC" &&
+          claim.registrationScope === registrationScope
+      )
+    ) {
+      return;
+    }
+    const legacyClaim = existingClaims.find(
+      (claim) =>
+        claim.codeType === "CC" && claim.registrationScope === undefined
+    );
+    if (legacyClaim) {
+      await ctx.db.patch(legacyClaim._id, { registrationScope });
+      return;
+    }
+  } else if (existingClaims.some((claim) => claim.codeType === codeType)) {
+    return;
+  }
 
   await ctx.db.insert("registrationCodeClaims", {
     codeType,
     codeValue,
+    ...(codeType === "CC" ? { registrationScope } : {}),
     createdAt: Date.now(),
     claimedAt: Date.now(),
   });
@@ -179,16 +246,25 @@ export async function preserveRegistrationCode(
 
 export async function updateRegistrationCode(
   ctx: MutationCtx,
-  current: { codeType?: string; codeValue?: string },
+  current: {
+    codeType?: string;
+    codeValue?: string;
+    event?: string;
+    game?: string;
+  },
   nextCodeType: string | undefined,
-  nextCodeValue: string | undefined
+  nextCodeValue: string | undefined,
+  nextRegistrationScope?: string
 ) {
   const codeType = nextCodeType ?? current.codeType;
   const codeValue = nextCodeValue ?? current.codeValue;
+  const currentRegistrationScope = current.event ?? current.game;
 
   if (
     codeType === current.codeType &&
-    codeValue === current.codeValue
+    codeValue === current.codeValue &&
+    (codeType !== "CC" ||
+      currentRegistrationScope === nextRegistrationScope)
   ) {
     return {};
   }
@@ -196,7 +272,12 @@ export async function updateRegistrationCode(
   if (codeType === "PRNC") {
     const reservation = await reservePrncCode(ctx);
     await claimPrncCode(ctx, reservation.reservationId);
-    await preserveRegistrationCode(ctx, current.codeType, current.codeValue);
+    await preserveRegistrationCode(
+      ctx,
+      current.codeType,
+      current.codeValue,
+      currentRegistrationScope
+    );
     return { codeType, codeValue: reservation.codeValue };
   }
 
@@ -204,9 +285,16 @@ export async function updateRegistrationCode(
     const updatedCodeValue = await getUniqueRegistrationCode(
       ctx,
       codeType,
-      codeValue ?? ""
+      codeValue ?? "",
+      undefined,
+      nextRegistrationScope
     );
-    await preserveRegistrationCode(ctx, current.codeType, current.codeValue);
+    await preserveRegistrationCode(
+      ctx,
+      current.codeType,
+      current.codeValue,
+      currentRegistrationScope
+    );
     return { codeType, codeValue: updatedCodeValue };
   }
 

@@ -57,7 +57,8 @@ export const createTechnicalRegistration = mutation({
       ctx,
       args.codeType,
       args.codeValue,
-      args.prncReservationId
+      args.prncReservationId,
+      args.event
     );
     const registrationArgs = { ...args };
     delete registrationArgs.prncReservationId;
@@ -125,7 +126,8 @@ export const updateTechnicalRegistration = mutation({
       ctx,
       registration,
       codeType,
-      codeValue
+      codeValue,
+      args.updates.event ?? registration.event
     );
     await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
   },
@@ -155,7 +157,8 @@ export const deleteTechnicalRegistration = mutation({
       await preserveRegistrationCode(
         ctx,
         registration.codeType,
-        registration.codeValue
+        registration.codeValue,
+        registration.event
       );
     }
     await ctx.db.delete(args.id);
@@ -187,7 +190,8 @@ export const updateLegacyTechnicalRegistration = mutation({
       ctx,
       registration,
       codeType,
-      codeValue
+      codeValue,
+      args.updates.event ?? registration.event
     );
     await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
   },
@@ -229,7 +233,8 @@ export const deleteLegacyTechnicalRegistration = mutation({
     await preserveRegistrationCode(
       ctx,
       registration.codeType,
-      registration.codeValue
+      registration.codeValue,
+      registration.event
     );
     await ctx.db.delete(args.id);
   },

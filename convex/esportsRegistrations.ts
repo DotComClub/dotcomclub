@@ -45,7 +45,8 @@ export const createRegistration = mutation({
       ctx,
       args.codeType,
       args.codeValue,
-      args.prncReservationId
+      args.prncReservationId,
+      args.game
     );
     const registrationArgs = { ...args };
     delete registrationArgs.prncReservationId;
@@ -84,7 +85,8 @@ export const updateRegistration = mutation({
       ctx,
       registration,
       codeType,
-      codeValue
+      codeValue,
+      args.updates.game ?? registration.game
     );
     await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
   },
@@ -116,7 +118,8 @@ export const deleteRegistration = mutation({
       await preserveRegistrationCode(
         ctx,
         registration.codeType,
-        registration.codeValue
+        registration.codeValue,
+        registration.game
       );
     }
     await ctx.db.delete(args.id);

@@ -317,6 +317,7 @@ const applicationTables = {
   registrationCodeClaims: defineTable({
     codeType: v.string(),
     codeValue: v.string(),
+    registrationScope: v.optional(v.string()),
     createdAt: v.number(),
     claimedAt: v.optional(v.number()),
   }).index("by_code_value", ["codeValue"]),
