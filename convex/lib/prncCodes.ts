@@ -1,9 +1,9 @@
 import type { Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 
-const COUNTER_SCOPE = "all-events";
-const FIRST_PRNC_NUMBER = 1001;
-const PRNC_CODE_PATTERN = /^PRNC-(\d+)$/i;
+const PRNC_CODE_MIN = 10_000_000;
+const PRNC_CODE_RANGE = 90_000_000;
+const MAX_PRNC_CODE_ATTEMPTS = 100;
 
 async function codeValueIsInUse(
   ctx: MutationCtx,
@@ -69,62 +69,22 @@ async function codeValueIsInUse(
 }
 
 export async function reservePrncCode(ctx: MutationCtx) {
-  const counter = await ctx.db
-    .query("prncCodeCounters")
-    .withIndex("by_scope", (q) => q.eq("scope", COUNTER_SCOPE))
-    .unique();
+  for (let attempt = 0; attempt < MAX_PRNC_CODE_ATTEMPTS; attempt++) {
+    const number =
+      PRNC_CODE_MIN + Math.floor(Math.random() * PRNC_CODE_RANGE);
+    const codeValue = `PRNC-${number}`;
+    if (await codeValueIsInUse(ctx, codeValue)) continue;
 
-  let nextNumber: number;
-  if (counter) {
-    nextNumber = counter.lastIssued + 1;
-  } else {
-    const [cultural, technical, esports] = await Promise.all([
-      ctx.db
-        .query("culturalRegistrations")
-        .withIndex("by_code_type_value", (q) => q.eq("codeType", "PRNC"))
-        .collect(),
-      ctx.db
-        .query("technicalRegistrations")
-        .withIndex("by_code_type_value", (q) => q.eq("codeType", "PRNC"))
-        .collect(),
-      ctx.db
-        .query("esportsRegistrations")
-        .withIndex("by_code_type_value", (q) => q.eq("codeType", "PRNC"))
-        .collect(),
-    ]);
-
-    const lastIssued = [...cultural, ...technical, ...esports].reduce(
-      (highest, registration) => {
-        const match = PRNC_CODE_PATTERN.exec(registration.codeValue ?? "");
-        return match ? Math.max(highest, Number(match[1])) : highest;
-      },
-      FIRST_PRNC_NUMBER - 1
-    );
-    nextNumber = lastIssued + 1;
-  }
-
-  let codeValue = `PRNC-${String(nextNumber).padStart(4, "0")}`;
-  while (await codeValueIsInUse(ctx, codeValue)) {
-    nextNumber += 1;
-    codeValue = `PRNC-${String(nextNumber).padStart(4, "0")}`;
-  }
-
-  if (counter) {
-    await ctx.db.patch(counter._id, { lastIssued: nextNumber });
-  } else {
-    await ctx.db.insert("prncCodeCounters", {
-      scope: COUNTER_SCOPE,
-      lastIssued: nextNumber,
+    const reservationId = await ctx.db.insert("registrationCodeClaims", {
+      codeType: "PRNC",
+      codeValue,
+      createdAt: Date.now(),
     });
+
+    return { reservationId, codeValue };
   }
 
-  const reservationId = await ctx.db.insert("registrationCodeClaims", {
-    codeType: "PRNC",
-    codeValue,
-    createdAt: Date.now(),
-  });
-
-  return { reservationId, codeValue };
+  throw new Error("Could not generate a unique PRNC code. Please try again.");
 }
 
 export async function claimPrncCode(
@@ -155,7 +115,7 @@ export async function getUniqueRegistrationCode(
   reservationId?: Id<"registrationCodeClaims">,
   registrationScope?: string
 ) {
-  const codeValue =
+  let codeValue =
     codeType === "PRNC"
       ? await claimPrncCode(ctx, reservationId)
       : codeType === "CC"
@@ -169,18 +129,19 @@ export async function getUniqueRegistrationCode(
     throw new Error("Registration event is required for a contingent code.");
   }
 
-  if (
-    await codeValueIsInUse(
-      ctx,
-      codeValue,
-      codeType === "PRNC" ? reservationId : undefined,
-      codeType === "CC" ? registrationScope : undefined
-    )
-  ) {
+  const codeIsInUse = await codeValueIsInUse(
+    ctx,
+    codeValue,
+    codeType === "PRNC" ? reservationId : undefined,
+    codeType === "CC" ? registrationScope : undefined
+  );
+
+  if (codeIsInUse && codeType === "PRNC") {
+    const replacement = await reservePrncCode(ctx);
+    codeValue = await claimPrncCode(ctx, replacement.reservationId);
+  } else if (codeIsInUse) {
     throw new Error(
-      codeType === "CC"
-        ? "This contingent code has already been used for this event."
-        : "This PRNC code has already been used."
+      "This contingent code has already been used for this event."
     );
   }
 
