@@ -49,7 +49,9 @@ export const createCulturalRegistration = mutation({
       args.codeType,
       args.codeValue,
       args.prncReservationId,
-      args.event
+      args.event,
+      args.teamName,
+      args.name
     );
     const participants = args.participants?.map((participant) => ({
       role: participant.role,
@@ -147,7 +149,9 @@ export const updateCulturalRegistration = mutation({
       registration,
       codeType,
       codeValue,
-      args.updates.event ?? registration.event
+      args.updates.event ?? registration.event,
+      args.updates.teamName,
+      args.updates.name
     );
     await ctx.db.patch(args.id, { ...updates, ...codeUpdates });
   },
@@ -180,7 +184,9 @@ export const deleteCulturalRegistration = mutation({
         ctx,
         registration.codeType,
         registration.codeValue,
-        registration.event
+        registration.event,
+        registration.teamName,
+        registration.name
       );
     }
     await ctx.db.delete(args.id);

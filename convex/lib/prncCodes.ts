@@ -5,11 +5,44 @@ const PRNC_CODE_MIN = 10_000_000;
 const PRNC_CODE_RANGE = 90_000_000;
 const MAX_PRNC_CODE_ATTEMPTS = 100;
 
+function normalizeIdentifier(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed.toLowerCase() : undefined;
+}
+
+function matchesCcConflict(
+  entry: {
+    codeType?: string;
+    registrationScope?: string;
+    teamName?: string;
+    participantName?: string;
+  },
+  registrationScope: string,
+  normalizedTeamName: string | undefined,
+  normalizedParticipantName: string | undefined
+) {
+  if (entry.codeType !== "CC") return true;
+  if (entry.registrationScope !== registrationScope) return false;
+  if (normalizedTeamName) {
+    return normalizeIdentifier(entry.teamName) === normalizedTeamName;
+  }
+  if (normalizedParticipantName) {
+    return (
+      !normalizeIdentifier(entry.teamName) &&
+      normalizeIdentifier(entry.participantName) === normalizedParticipantName
+    );
+  }
+  return false;
+}
+
 async function codeValueIsInUse(
   ctx: MutationCtx,
   codeValue: string,
   exceptReservationId?: Id<"registrationCodeClaims">,
-  registrationScope?: string
+  registrationScope?: string,
+  teamName?: string,
+  participantName?: string,
+  exceptRegistrationId?: string
 ) {
   const [cultural, technical, esports, claims] = await Promise.all([
     ctx.db
@@ -32,16 +65,25 @@ async function codeValueIsInUse(
 
   const registrations = [
     ...cultural.map((registration) => ({
+      id: String(registration._id),
       codeType: registration.codeType,
       registrationScope: registration.event,
+      teamName: registration.teamName,
+      participantName: registration.name,
     })),
     ...technical.map((registration) => ({
+      id: String(registration._id),
       codeType: registration.codeType,
       registrationScope: registration.event,
+      teamName: registration.teamName,
+      participantName: registration.name,
     })),
     ...esports.map((registration) => ({
+      id: String(registration._id),
       codeType: registration.codeType,
       registrationScope: registration.game,
+      teamName: registration.teamName,
+      participantName: registration.name,
     })),
   ];
 
@@ -49,21 +91,30 @@ async function codeValueIsInUse(
     return registrations.length > 0 || claims.length > 0;
   }
 
+  const normalizedTeamName = normalizeIdentifier(teamName);
+  const normalizedParticipantName = normalizeIdentifier(participantName);
+
   const registrationInUse = registrations.some(
     (registration) =>
-      registration.codeType !== "CC" ||
-      registration.registrationScope === registrationScope
+      !(exceptRegistrationId && registration.id === exceptRegistrationId) &&
+      matchesCcConflict(
+        registration,
+        registrationScope,
+        normalizedTeamName,
+        normalizedParticipantName
+      )
   );
-  const claimInUse = claims.some((claim) => {
-    if (claim._id === exceptReservationId) return false;
-    if (claim.codeType !== "CC") return true;
-    if (claim.registrationScope !== undefined) {
-      return claim.registrationScope === registrationScope;
-    }
 
-    // Legacy CC claims have no scope; a matching registration supplies it.
-    return registrations.length === 0;
-  });
+  const claimInUse = claims.some(
+    (claim) =>
+      claim._id !== exceptReservationId &&
+      matchesCcConflict(
+        claim,
+        registrationScope,
+        normalizedTeamName,
+        normalizedParticipantName
+      )
+  );
 
   return registrationInUse || claimInUse;
 }
@@ -113,7 +164,10 @@ export async function getUniqueRegistrationCode(
   codeType: string,
   submittedCode: string,
   reservationId?: Id<"registrationCodeClaims">,
-  registrationScope?: string
+  registrationScope?: string,
+  teamName?: string,
+  participantName?: string,
+  exceptRegistrationId?: string
 ) {
   let codeValue =
     codeType === "PRNC"
@@ -128,12 +182,29 @@ export async function getUniqueRegistrationCode(
   if (codeType === "CC" && !registrationScope) {
     throw new Error("Registration event is required for a contingent code.");
   }
+  if (
+    codeType === "CC" &&
+    teamName !== undefined &&
+    !normalizeIdentifier(teamName)
+  ) {
+    throw new Error("Enter a valid team name.");
+  }
+  if (
+    codeType === "CC" &&
+    teamName === undefined &&
+    !normalizeIdentifier(participantName)
+  ) {
+    throw new Error("Enter a valid player name.");
+  }
 
   const codeIsInUse = await codeValueIsInUse(
     ctx,
     codeValue,
     codeType === "PRNC" ? reservationId : undefined,
-    codeType === "CC" ? registrationScope : undefined
+    codeType === "CC" ? registrationScope : undefined,
+    codeType === "CC" ? teamName : undefined,
+    codeType === "CC" && teamName === undefined ? participantName : undefined,
+    exceptRegistrationId
   );
 
   if (codeIsInUse && codeType === "PRNC") {
@@ -141,15 +212,25 @@ export async function getUniqueRegistrationCode(
     codeValue = await claimPrncCode(ctx, replacement.reservationId);
   } else if (codeIsInUse) {
     throw new Error(
-      "This contingent code has already been used for this event."
+      normalizeIdentifier(teamName)
+        ? "This contingent code has already been used with this team name for this event. Please use a different team name."
+        : "This contingent code has already been used with this player name for this event. Please use a different player name."
     );
   }
 
   if (codeType === "CC") {
+    const trimmedTeamName = teamName?.trim() || undefined;
+    const trimmedParticipantName = !trimmedTeamName
+      ? participantName?.trim() || undefined
+      : undefined;
     await ctx.db.insert("registrationCodeClaims", {
       codeType,
       codeValue,
       registrationScope,
+      ...(trimmedTeamName ? { teamName: trimmedTeamName } : {}),
+      ...(trimmedParticipantName
+        ? { participantName: trimmedParticipantName }
+        : {}),
       createdAt: Date.now(),
       claimedAt: Date.now(),
     });
@@ -162,7 +243,9 @@ export async function preserveRegistrationCode(
   ctx: MutationCtx,
   codeType: string | undefined,
   codeValue: string | undefined,
-  registrationScope?: string
+  registrationScope?: string,
+  teamName?: string,
+  participantName?: string
 ) {
   if (!codeType || !codeValue) return;
 
@@ -171,25 +254,29 @@ export async function preserveRegistrationCode(
     .withIndex("by_code_value", (q) => q.eq("codeValue", codeValue))
     .collect();
 
+  const trimmedTeamName = teamName?.trim() || undefined;
+  const trimmedParticipantName = !trimmedTeamName
+    ? participantName?.trim() || undefined
+    : undefined;
+
   if (codeType === "CC") {
     if (!registrationScope) {
       throw new Error("Registration event is required for a contingent code.");
     }
+    const normalizedTeamName = normalizeIdentifier(trimmedTeamName);
+    const normalizedParticipantName = normalizeIdentifier(trimmedParticipantName);
     if (
       existingClaims.some(
         (claim) =>
           claim.codeType === "CC" &&
-          claim.registrationScope === registrationScope
+          claim.registrationScope === registrationScope &&
+          (normalizedTeamName
+            ? normalizeIdentifier(claim.teamName) === normalizedTeamName
+            : !normalizeIdentifier(claim.teamName) &&
+              normalizeIdentifier(claim.participantName) ===
+                normalizedParticipantName)
       )
     ) {
-      return;
-    }
-    const legacyClaim = existingClaims.find(
-      (claim) =>
-        claim.codeType === "CC" && claim.registrationScope === undefined
-    );
-    if (legacyClaim) {
-      await ctx.db.patch(legacyClaim._id, { registrationScope });
       return;
     }
   } else if (existingClaims.some((claim) => claim.codeType === codeType)) {
@@ -200,6 +287,12 @@ export async function preserveRegistrationCode(
     codeType,
     codeValue,
     ...(codeType === "CC" ? { registrationScope } : {}),
+    ...(codeType === "CC" && trimmedTeamName
+      ? { teamName: trimmedTeamName }
+      : {}),
+    ...(codeType === "CC" && trimmedParticipantName
+      ? { participantName: trimmedParticipantName }
+      : {}),
     createdAt: Date.now(),
     claimedAt: Date.now(),
   });
@@ -208,24 +301,43 @@ export async function preserveRegistrationCode(
 export async function updateRegistrationCode(
   ctx: MutationCtx,
   current: {
+    _id: string;
     codeType?: string;
     codeValue?: string;
     event?: string;
     game?: string;
+    teamName?: string;
+    name?: string;
   },
   nextCodeType: string | undefined,
   nextCodeValue: string | undefined,
-  nextRegistrationScope?: string
+  nextRegistrationScope?: string,
+  nextTeamName?: string,
+  nextParticipantName?: string
 ) {
   const codeType = nextCodeType ?? current.codeType;
   const codeValue = nextCodeValue ?? current.codeValue;
   const currentRegistrationScope = current.event ?? current.game;
+  const nextTeamNameValue =
+    nextTeamName !== undefined ? nextTeamName : current.teamName;
+  const nextParticipantNameValue =
+    nextParticipantName !== undefined ? nextParticipantName : current.name;
+
+  const isSameTeam =
+    normalizeIdentifier(current.teamName) ===
+    normalizeIdentifier(nextTeamNameValue);
+  const isSameSoloPlayer =
+    normalizeIdentifier(nextTeamNameValue) !== undefined ||
+    normalizeIdentifier(current.name) ===
+      normalizeIdentifier(nextParticipantNameValue);
 
   if (
     codeType === current.codeType &&
     codeValue === current.codeValue &&
     (codeType !== "CC" ||
-      currentRegistrationScope === nextRegistrationScope)
+      (currentRegistrationScope === nextRegistrationScope &&
+        isSameTeam &&
+        isSameSoloPlayer))
   ) {
     return {};
   }
@@ -237,7 +349,9 @@ export async function updateRegistrationCode(
       ctx,
       current.codeType,
       current.codeValue,
-      currentRegistrationScope
+      currentRegistrationScope,
+      current.teamName,
+      current.name
     );
     return { codeType, codeValue: reservation.codeValue };
   }
@@ -248,14 +362,51 @@ export async function updateRegistrationCode(
       codeType,
       codeValue ?? "",
       undefined,
-      nextRegistrationScope
+      nextRegistrationScope,
+      nextTeamNameValue,
+      nextParticipantNameValue,
+      current._id
     );
-    await preserveRegistrationCode(
-      ctx,
-      current.codeType,
-      current.codeValue,
-      currentRegistrationScope
-    );
+    const sameCodeAndScope =
+      current.codeType === "CC" &&
+      current.codeValue === codeValue &&
+      currentRegistrationScope === nextRegistrationScope;
+
+    if (sameCodeAndScope) {
+      // Remove the stale CC claim for the old team/player name on rename so reverting stays allowed.
+      const normalizedOldTeam = normalizeIdentifier(current.teamName);
+      const normalizedOldPlayer = !normalizedOldTeam
+        ? normalizeIdentifier(current.name)
+        : undefined;
+      if (normalizedOldTeam || normalizedOldPlayer) {
+        const claims = await ctx.db
+          .query("registrationCodeClaims")
+          .withIndex("by_code_value", (q) => q.eq("codeValue", codeValue ?? ""))
+          .collect();
+        const staleClaim = claims.find(
+          (claim) =>
+            claim.codeType === "CC" &&
+            claim.registrationScope === currentRegistrationScope &&
+            (normalizedOldTeam
+              ? normalizeIdentifier(claim.teamName) === normalizedOldTeam
+              : !normalizeIdentifier(claim.teamName) &&
+                normalizeIdentifier(claim.participantName) ===
+                  normalizedOldPlayer)
+        );
+        if (staleClaim) {
+          await ctx.db.delete(staleClaim._id);
+        }
+      }
+    } else {
+      await preserveRegistrationCode(
+        ctx,
+        current.codeType,
+        current.codeValue,
+        currentRegistrationScope,
+        current.teamName,
+        current.name
+      );
+    }
     return { codeType, codeValue: updatedCodeValue };
   }
 
