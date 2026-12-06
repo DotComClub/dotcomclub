@@ -83,8 +83,8 @@ export function HeroSection() {
           <p>
             Empowering digital creativity and innovation through technology.
           </p>
-          <Link className="btn dk" href="/cyberstrike-26/cl">
-            CL Registration
+          <Link className="btn dk" href="/events">
+            Register for Events
           </Link>
         </div>
       </div>
