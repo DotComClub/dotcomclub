@@ -7,15 +7,15 @@ import { RevealHeading } from "./RevealHeading";
 const HIGHLIGHT_ITEMS = [
   { label: "Tech-Events", href: "/events/technical" },
   { label: "Cultural", href: "/events/cultural" },
-  { label: "RampWalk", href: "/events/cultural/la-couture-nights" },
-  { label: "Conference", href: "/events/cultural/debate" },
-  { label: "Ewaste Drive", href: "/ewaste-26" },
   { label: "Esports", href: "/events/esports" },
   {
     label: "Hackathon",
     href: HACKATHON_REGISTRATION_URL,
     external: true,
   },
+  { label: "RampWalk", href: "/events/cultural/la-couture-nights" },
+  { label: "Conference", href: "/events/cultural/debate" },
+  { label: "Ewaste Drive", href: "/ewaste-26" },
 ];
 
 export function HighlightsSection() {
