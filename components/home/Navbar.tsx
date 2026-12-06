@@ -340,11 +340,11 @@ export function Navbar() {
         <Link
           className={`btn wh fab ${showFab ? "s" : ""}`}
           id="fab"
-          href="/cyberstrike-26/cl"
+          href="/events"
           prefetch={true}
           onClick={() => setIsNavigating(true)}
         >
-          CL Registration
+          Register for Events
         </Link>
       )}
     </>
