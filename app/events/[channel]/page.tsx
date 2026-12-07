@@ -154,7 +154,7 @@ const channels: Record<
         description:
           "An open-theme fashion show: outfits and ramp performances showcasing your team's creativity.",
         meta: ["8-10 members", "Open theme"],
-        rules: ["Open theme — teams choose their own concept", "Arrange your own outfits", "Keep performances college-appropriate", "Report before your slot", "Winner and runner-up are selected"],
+        rules: ["Open theme — teams choose their own concept", "Performance timing: 6–8 mins", "Arrange your own outfits", "Keep performances college-appropriate", "Report before your slot", "Winner and runner-up are selected"],
       },
       {
         name: "Debate: Dead Air",

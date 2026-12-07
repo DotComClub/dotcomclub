@@ -143,6 +143,7 @@ const CULTURAL_EVENTS: CulturalEventItem[] = [
       "Creativity meets confidence at La Couture Nights. Bring your runway team together and make your mark on the stage.",
     rules: [
       "Open theme — teams are free to choose and showcase their own creative concept.",
+      "Performance timing: 6–8 mins.",
       "Each team must have a minimum of 8 and maximum of 10 participants.",
       "One participant must be identified as Team Leader.",
       "Provide details and college ID proof for every registered participant.",

@@ -189,6 +189,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Creativity meets confidence at La Couture Nights. Bring your team together and make your mark on the stage. Registration is subject to availability and payment verification.",
     rules: [
       "Open theme — teams are free to choose and showcase their own creative concept.",
+      "Performance timing: 6–8 mins.",
       "Each team must have a minimum of 8 and maximum of 10 participants.",
       "One participant must be identified as Team Leader.",
       "Provide details and college ID proof for every registered participant.",
