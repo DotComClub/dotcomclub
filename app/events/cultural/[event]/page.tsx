@@ -147,7 +147,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
   },
   "beat-drop": {
     id: "beat-drop",
-    title: "BEAT DROP",
+    title: "BEAT DROP (DANCE)",
     label: "Feed 05",
     tagline: "Feel the beat. Own the moment.",
     feeDesc: "₹50 per person",
@@ -169,14 +169,14 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Capacity is listed as 10; organizers must confirm whether the limit counts entries, teams or people.",
     ],
     confirmation:
-      "Thank you for registering for BEAT DROP. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Auditorium.",
+      "Thank you for registering for BEAT DROP (DANCE). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Auditorium.",
     isSolo: false,
     isFixedTeam: false,
     isConditionalTeam: true,
   },
   "la-couture-nights": {
     id: "la-couture-nights",
-    title: "LA COUTURE NIGHTS",
+    title: "LA COUTURE NIGHTS (FASHION SHOW)",
     label: "Feed 06",
     tagline: "Style the stage. Make your statement.",
     feeDesc: "₹50 per person",
@@ -196,7 +196,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Maximum participation is listed as 10; organizers must confirm whether this means teams or people.",
     ],
     confirmation:
-      "Thank you for registering for LA COUTURE NIGHTS. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Auditorium.",
+      "Thank you for registering for LA COUTURE NIGHTS (FASHION SHOW). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Auditorium.",
     isSolo: false,
     isFixedTeam: false,
     isSizedTeam: true,

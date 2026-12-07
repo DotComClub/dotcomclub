@@ -111,7 +111,7 @@ const CULTURAL_EVENTS: CulturalEventItem[] = [
   {
     id: "beat-drop",
     number: "05",
-    name: "Beat Drop",
+    name: "Beat Drop (Dance)",
     tagline: "Feel the beat. Own the moment.",
     team: "Solo OR 3–5 participants",
     fee: "₹50 / person",
@@ -133,7 +133,7 @@ const CULTURAL_EVENTS: CulturalEventItem[] = [
   {
     id: "la-couture-nights",
     number: "06",
-    name: "La Couture Nights",
+    name: "La Couture Nights (Fashion Show)",
     tagline: "Style the stage. Make your statement.",
     team: "8–10 participants / team",
     fee: "₹50 / person",

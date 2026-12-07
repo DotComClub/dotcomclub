@@ -129,7 +129,7 @@ const channels: Record<
         rules: ["Investigate the scene using the case file", "Question suspects only in the designated round", "Do not tamper with evidence", "Submit conclusions within the allotted time", "Judged on reasoning and accuracy"],
       },
       {
-        name: "Beat Drop",
+        name: "Beat Drop (Dance)",
         description:
           "A dance competition at the Auditorium judged on skill, creativity and stage presence.",
         meta: ["Solo or team", "Auditorium · Day 1"],
@@ -150,7 +150,7 @@ const channels: Record<
         rules: ["Reels must feature CYBERSTRIKE", "Keep content original and appropriate", "Do not disturb ongoing games", "Submit before the deadline", "Judged on creativity and editing"],
       },
       {
-        name: "La Couture Nights",
+        name: "La Couture Nights (Fashion Show)",
         description:
           "An open-theme fashion show: outfits and ramp performances showcasing your team's creativity.",
         meta: ["8-10 members", "Open theme"],
