@@ -978,8 +978,8 @@ const EventsPage = () => {
                 <span className="hm">
                   <span className="mono">8 events</span>
                   <span className="hd">
-                    Capture The Strike (Reel Making), Blackout Empire, The Masked Truth, Red Handed,
-                    Beat Drop, La Couture Nights, Escape Room, Debate
+                    Capture The Strike (Reel Making), Blackout Empire (Monopoly), The Masked Truth (Traitors), Red Handed (Murder Mystery),
+                    Beat Drop, La Couture Nights, Static Carnival (Escape Room), Dead Air (Debate)
                   </span>
                   <i className="ar" aria-hidden="true">
                     ↗

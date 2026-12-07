@@ -108,59 +108,59 @@ const channels: Record<
       "Eight stages for players, detectives, debaters and performers. Keep it respectful and college-appropriate.",
     events: [
       {
-        name: "Blackout Empire",
+        name: "Blackout Empire (Monopoly)",
         description:
           "Tech-themed Monopoly. Buy big tech companies and survive the blackout.",
-        meta: ["Board game", "Timer-ended"],
+        meta: ["Board game", "Day 2", "Timer-ended"],
         rules: ["Everyone starts with equal Bits", "Own full colour groups to double rent and build servers", "Follow Packet Sniffer and Signal Ping cards", "Out of Bits means bankrupt", "No cheating or hiding cards"],
       },
       {
-        name: "The Masked Truth",
+        name: "The Masked Truth (Traitors)",
         description:
           "A game of secrets and trust. Find the Traitors hiding among the Faithful.",
-        meta: ["Social deduction", "Secret roles"],
+        meta: ["Social deduction", "Day 1", "Secret roles"],
         rules: ["Secret roles: Faithful or Traitor", "Everyone votes; the most-voted player is eliminated", "Traitors eliminate one player in Night Round", "Eliminated players cannot give hints", "The Host's decision is final"],
       },
       {
-        name: "Red Handed",
+        name: "Red Handed (Murder Mystery)",
         description:
           "Detectives examine evidence and question suspects. Murder or suicide, and if murder, who did it?",
-        meta: ["4 members"],
+        meta: ["4 members", "Day 2"],
         rules: ["Investigate the scene using the case file", "Question suspects only in the designated round", "Do not tamper with evidence", "Submit conclusions within the allotted time", "Judged on reasoning and accuracy"],
       },
       {
         name: "Beat Drop",
         description:
-          "A dance competition judged on skill, creativity and stage presence.",
-        meta: ["Solo or team", "4-5 players"],
-        rules: ["Register under one category only", "Bring college-appropriate music", "Follow the announced time limit", "Judges select advancing acts", "Judged on overall performance"],
+          "A dance competition at the Auditorium judged on skill, creativity and stage presence.",
+        meta: ["Solo or team", "Auditorium · Day 1"],
+        rules: ["Register under one category only", "Solo performance timing: 3–5 mins", "Group performance timing: 5–7 mins", "Bring college-appropriate music", "Judges select advancing acts", "Judged on overall performance"],
       },
       {
-        name: "The Static Carnival",
+        name: "The Static Carnival (Escape Room)",
         description:
           "An escape-room run through sequential Acts. Miss a clue and the final door stays shut.",
-        meta: ["4 members"],
+        meta: ["4 members", "Day 1"],
         rules: ["Timer starts in Act 1", "Deposit phones and smart devices", "Report 15 minutes early", "Do not tamper with props", "Report claustrophobia or photosensitivity beforehand"],
       },
       {
-        name: "Roll the Chaos",
+        name: "Roll the Chaos (Reel Making)",
         description:
           "Capture the best CYBERSTRIKE moments in a creative short reel.",
-        meta: ["Solo or 2-4", "30-90 seconds"],
+        meta: ["Solo or 2-4", "Day 2", "30-90 seconds"],
         rules: ["Reels must feature CYBERSTRIKE", "Keep content original and appropriate", "Do not disturb ongoing games", "Submit before the deadline", "Judged on creativity and editing"],
       },
       {
         name: "La Couture Nights",
         description:
-          "A themed fashion show: outfits and ramp performances on the organisers' theme.",
-        meta: ["6-8 members"],
-        rules: ["Follow the announced theme", "Arrange your own outfits", "Keep performances college-appropriate", "Report before your slot", "Winner and runner-up are selected"],
+          "An open-theme fashion show: outfits and ramp performances showcasing your team's creativity.",
+        meta: ["8-10 members", "Open theme"],
+        rules: ["Open theme — teams choose their own concept", "Arrange your own outfits", "Keep performances college-appropriate", "Report before your slot", "Winner and runner-up are selected"],
       },
       {
         name: "Debate: Dead Air",
         description:
           "The Hijacked Frequency. A hijacker cuts in mid-argument and you have 30 seconds to respond.",
-        meta: ["2 members", "16 slots"],
+        meta: ["Solo", "Day 1"],
         rules: ["Round 1 topic released 24 hours ahead", "Cue-card restrictions apply", "Hijacks are mandatory", "No personal attacks or slurs", "Report 30 minutes before your slot"],
       },
     ],

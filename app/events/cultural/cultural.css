@@ -59,14 +59,13 @@
 
 .cultural-registration .ph {
   max-width: 100%;
-  font-size: clamp(54px, 10vw, 130px);
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow-wrap: break-word;
+  word-break: normal;
   position: relative;
   display: block;
   width: max-content;
-  margin: clamp(20px, 3.5vw, 44px) 0 16px;
-  font: 900 clamp(54px, 10vw, 130px)/0.86 var(--display);
+  margin: clamp(20px, 3.5vw, 44px) 0 24px;
+  font: 900 clamp(54px, 10vw, 130px)/1.05 var(--display);
   text-transform: uppercase;
   letter-spacing: -0.005em;
   color: #efe9ff;

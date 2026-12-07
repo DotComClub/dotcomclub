@@ -15,15 +15,30 @@ import "./cultural.css";
 import CyberstrikeBackground from "@/components/cyberstrike/CyberstrikeBackground";
 import { CyberstrikeFooter } from "@/components/cyberstrike/CyberstrikeFooter";
 
-const CULTURAL_EVENTS = [
+type CulturalEventItem = {
+  id: string;
+  number: string;
+  name: string;
+  tagline: string;
+  team: string;
+  fee: string;
+  venue: string;
+  day?: string;
+  capacity: string;
+  description: string;
+  rules: string[];
+};
+
+const CULTURAL_EVENTS: CulturalEventItem[] = [
   {
     id: "capture-the-strike",
     number: "01",
-    name: "Capture The Strike",
+    name: "Capture The Strike (Reel Making)",
     tagline: "Aim. Focus. Conquer.",
     team: "Solo",
     fee: "₹50 / person",
     venue: "Room Lab 3",
+    day: "Day 2",
     capacity: "10–15 Participants",
     description:
       "Create a short reel on your own, showcasing your creativity and editing skills. Register as an individual participant. Registration is subject to availability and payment verification.",
@@ -37,11 +52,12 @@ const CULTURAL_EVENTS = [
   {
     id: "blackout-empire",
     number: "02",
-    name: "Blackout Empire",
+    name: "Blackout Empire (Monopoly)",
     tagline: "Enter the darkness. Outsmart your opponent. Claim the empire.",
     team: "Exactly 2 participants",
     fee: "₹100 / team",
     venue: "Basement",
+    day: "Day 2",
     capacity: "Max 6 teams",
     description:
       "The darkness is your battlefield. Strategy is your weapon. Only the smartest team will emerge victorious. Register with your teammate and put your skills to the test.",
@@ -56,11 +72,12 @@ const CULTURAL_EVENTS = [
   {
     id: "the-masked-truth",
     number: "03",
-    name: "The Masked Truth",
+    name: "The Masked Truth (Traitors)",
     tagline: "Look beyond the mask. Can you uncover the truth?",
     team: "Solo participation",
     fee: "₹50 / person",
     venue: "Basement / Room 1A",
+    day: "Day 1",
     capacity: "Max 21 participants",
     description:
       "Step into the challenge, trust your instincts and uncover what lies behind the mask. Register as an individual participant.",
@@ -74,11 +91,12 @@ const CULTURAL_EVENTS = [
   {
     id: "red-handed",
     number: "04",
-    name: "Red Handed",
+    name: "Red Handed (Murder Mystery)",
     tagline: "Stay sharp. Catch the clue. Don't get caught.",
     team: "Exactly 4 participants",
     fee: "₹40 / person (₹160 / team)",
     venue: "Room 2D (Waiting: New Building)",
+    day: "Day 2",
     capacity: "Max 15 Teams",
     description:
       "A team event that puts observation and quick thinking to the test. Assemble your four-member detective team and register all participants.",
@@ -97,12 +115,15 @@ const CULTURAL_EVENTS = [
     tagline: "Feel the beat. Own the moment.",
     team: "Solo OR 3–5 participants",
     fee: "₹50 / person",
-    venue: "Basement",
+    venue: "Auditorium",
+    day: "Day 1",
     capacity: "Max 10 Teams",
     description:
-      "Bring your energy and rhythm to Beat Drop. Register individually or as a dance crew, according to the permitted format.",
+      "Bring your energy and rhythm to Beat Drop at the Auditorium. Register individually or as a dance crew, according to the permitted format.",
     rules: [
       "Registration may be solo or as a team of min 3 – max 5 participants.",
+      "Solo performance timing: 3–5 mins.",
+      "Group performance timing: 5–7 mins.",
       "Fee is ₹50 per participant; calculate total according to the number registered.",
       "For team entries, identify one Team Leader.",
       "For solo entries, complete only Participant 1 details; do not add other participants.",
@@ -121,6 +142,7 @@ const CULTURAL_EVENTS = [
     description:
       "Creativity meets confidence at La Couture Nights. Bring your runway team together and make your mark on the stage.",
     rules: [
+      "Open theme — teams are free to choose and showcase their own creative concept.",
       "Each team must have a minimum of 8 and maximum of 10 participants.",
       "One participant must be identified as Team Leader.",
       "Provide details and college ID proof for every registered participant.",
@@ -131,11 +153,12 @@ const CULTURAL_EVENTS = [
   {
     id: "escape-room",
     number: "07",
-    name: "Static Carnival",
+    name: "Static Carnival (Escape Room)",
     tagline: "Think fast. Work together. Find your way out.",
     team: "Exactly 4 participants",
     fee: "₹50 / person (₹200 / team)",
     venue: "Rooms 1A & 1D (Waiting: Room 1C)",
+    day: "Day 1",
     capacity: "Max 15 Teams",
     description:
       "Can your team solve the clues, beat the clock and escape? Register your four-member team and take on the sequential escape puzzle.",
@@ -150,11 +173,12 @@ const CULTURAL_EVENTS = [
   {
     id: "debate",
     number: "08",
-    name: "Dead Air: The Hijacked Frequency",
+    name: "Dead Air: The Hijacked Frequency (Debate)",
     tagline: "Speak with purpose. Argue with impact.",
     team: "Solo participation",
     fee: "₹100 / participant",
     venue: "AV Room",
+    day: "Day 1",
     capacity: "Max 24 participants",
     description:
       "Present your perspective, defend your arguments and make your voice heard. Register as an individual debater. Only 24 slots available.",
@@ -270,8 +294,8 @@ export default function CulturalPage() {
                         <dd>{ev.fee}</dd>
                       </div>
                       <div>
-                        <dt>Venue</dt>
-                        <dd>{ev.venue}</dd>
+                        <dt>{ev.day ? "Venue / Day" : "Venue"}</dt>
+                        <dd>{ev.day ? `${ev.venue} · ${ev.day}` : ev.venue}</dd>
                       </div>
                       <div>
                         <dt>Capacity</dt>
@@ -351,6 +375,12 @@ export default function CulturalPage() {
                   <dt>Venue</dt>
                   <dd>{activeFeed.venue}</dd>
                 </div>
+                {activeFeed.day && (
+                  <div>
+                    <dt>Day</dt>
+                    <dd>{activeFeed.day}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>Capacity</dt>
                   <dd>{activeFeed.capacity}</dd>

@@ -152,7 +152,7 @@
 
 .events-root .ph {
   margin: 0;
-  font: 900 clamp(64px, 13vw, 220px)/.85 var(--display);
+  font: 900 clamp(64px, 13vw, 220px)/1.02 var(--display);
   text-transform: uppercase;
   color: #efe9ff;
   text-shadow: -2px 0 rgba(155, 107, 255, 0.85), 2px 0 rgba(110, 242, 255, 0.75);
@@ -376,7 +376,7 @@
 }
 
 .events-root .nm {
-  font: 900 clamp(48px, 9vw, 150px)/.9 var(--display);
+  font: 900 clamp(48px, 9vw, 150px)/1.02 var(--display);
   text-transform: uppercase;
   color: transparent;
   -webkit-text-stroke: 1.2px var(--dim);

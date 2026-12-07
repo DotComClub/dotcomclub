@@ -28,6 +28,7 @@ type EventSchema = {
   feeMode: "flat" | "per_person";
   teamFormat: string;
   venue: string;
+  day?: string;
   capacity: string;
   intro: string;
   rules: string[];
@@ -50,6 +51,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "per_person",
     teamFormat: "Solo",
     venue: "Room Lab 3",
+    day: "Day 2",
     capacity: "Maximum participation: 10–15 Participants",
     intro:
       "Create a short reel on your own, showcasing your creativity and editing skills. Register as an individual participant. Registration is subject to availability and payment verification.",
@@ -66,7 +68,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
   },
   "blackout-empire": {
     id: "blackout-empire",
-    title: "BLACKOUT EMPIRE",
+    title: "BLACKOUT EMPIRE (MONOPOLY)",
     label: "Feed 02",
     tagline: "Enter the darkness. Outsmart your opponent. Claim the empire.",
     feeDesc: "₹100 per team",
@@ -74,6 +76,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "flat",
     teamFormat: "Exactly 2 participants",
     venue: "Basement",
+    day: "Day 2",
     capacity: "Maximum 6 teams",
     intro:
       "The darkness is your battlefield. Strategy is your weapon. Only the smartest team will emerge victorious. Register with your teammate and put your skills to the test. Registration is subject to availability and payment verification.",
@@ -85,14 +88,14 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Maximum 6 teams; registration is subject to availability and payment verification.",
     ],
     confirmation:
-      "Thank you for registering for BLACKOUT EMPIRE. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Basement.",
+      "Thank you for registering for BLACKOUT EMPIRE (MONOPOLY). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Basement.",
     isSolo: false,
     isFixedTeam: true,
     teamSize: 2,
   },
   "the-masked-truth": {
     id: "the-masked-truth",
-    title: "THE MASKED TRUTH",
+    title: "THE MASKED TRUTH (TRAITORS)",
     label: "Feed 03",
     tagline: "Look beyond the mask. Can you uncover the truth?",
     feeDesc: "₹50 per participant",
@@ -100,6 +103,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "per_person",
     teamFormat: "Solo participation",
     venue: "Basement / Room 1A",
+    day: "Day 1",
     capacity: "Maximum 21 participants",
     intro:
       "Step into the challenge, trust your instincts and uncover what lies behind the mask. Register as an individual participant. Registration is subject to availability and payment verification.",
@@ -110,13 +114,13 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Participation is subject to the 21-person limit and payment verification.",
     ],
     confirmation:
-      "Thank you for registering for THE MASKED TRUTH. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Basement / Room 1A.",
+      "Thank you for registering for THE MASKED TRUTH (TRAITORS). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Basement / Room 1A.",
     isSolo: true,
     isFixedTeam: false,
   },
   "red-handed": {
     id: "red-handed",
-    title: "RED HANDED",
+    title: "RED HANDED (MURDER MYSTERY)",
     label: "Feed 04",
     tagline: "Stay sharp. Catch the clue. Don't get caught.",
     feeDesc: "₹40 per person (₹160 for a 4-person team)",
@@ -124,6 +128,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "flat",
     teamFormat: "Exactly 4 participants",
     venue: "Room 2D; waiting area: any room on 1st or 2nd floor of New Building",
+    day: "Day 2",
     capacity: "Maximum 15 Teams",
     intro:
       "A team event that puts observation and quick thinking to the test. Assemble your four-member team and register all participants. Registration is subject to availability and payment verification.",
@@ -135,7 +140,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
       "Follow organizer instructions for the event room and waiting area.",
     ],
     confirmation:
-      "Thank you for registering for RED HANDED. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Room 2D; waiting area: any room on 1st or 2nd floor of New Building.",
+      "Thank you for registering for RED HANDED (MURDER MYSTERY). Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Room 2D; waiting area: any room on 1st or 2nd floor of New Building.",
     isSolo: false,
     isFixedTeam: true,
     teamSize: 4,
@@ -149,19 +154,22 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     baseFeeNum: 50,
     feeMode: "per_person",
     teamFormat: "Solo OR team of 3–5 participants",
-    venue: "Basement",
+    venue: "Auditorium",
+    day: "Day 1",
     capacity: "Maximum 10 Teams",
     intro:
-      "Bring your energy and rhythm to Beat Drop. Register individually or as a team, according to the permitted format. Registration is subject to availability and payment verification.",
+      "Bring your energy and rhythm to Beat Drop at the Auditorium. Register individually or as a team, according to the permitted format. Registration is subject to availability and payment verification.",
     rules: [
       "Registration may be solo or as a team of min 3 – max 5 participants.",
+      "Solo performance timing: 3–5 mins.",
+      "Group performance timing: 5–7 mins.",
       "Fee is ₹50 per participant; calculate total according to the number registered.",
       "For team entries, identify one Team Leader.",
       "For solo entries, complete only Participant 1 details; do not add other participants.",
       "Capacity is listed as 10; organizers must confirm whether the limit counts entries, teams or people.",
     ],
     confirmation:
-      "Thank you for registering for BEAT DROP. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Basement.",
+      "Thank you for registering for BEAT DROP. Your details will be reviewed by the organizing committee. Participation is confirmed only after registration and payment verification. Venue: Auditorium.",
     isSolo: false,
     isFixedTeam: false,
     isConditionalTeam: true,
@@ -180,6 +188,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     intro:
       "Creativity meets confidence at La Couture Nights. Bring your team together and make your mark on the stage. Registration is subject to availability and payment verification.",
     rules: [
+      "Open theme — teams are free to choose and showcase their own creative concept.",
       "Each team must have a minimum of 8 and maximum of 10 participants.",
       "One participant must be identified as Team Leader.",
       "Provide details and college ID proof for every registered participant.",
@@ -202,6 +211,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "flat",
     teamFormat: "Exactly 4 participants",
     venue: "Rooms 1A and 1D; waiting area: Room 1C",
+    day: "Day 1",
     capacity: "Maximum 15 Teams",
     intro:
       "Can your team solve the clues, beat the clock and escape? Register your four-member team and take on the challenge. Registration is subject to availability and payment verification.",
@@ -228,6 +238,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "flat",
     teamFormat: "Exactly 4 participants",
     venue: "Rooms 1A and 1D; waiting area: Room 1C",
+    day: "Day 1",
     capacity: "Maximum 15 Teams",
     intro:
       "Can your team solve the clues, beat the clock and escape? Register your four-member team and take on the challenge. Registration is subject to availability and payment verification.",
@@ -254,6 +265,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "per_person",
     teamFormat: "Solo participation",
     venue: "AV Room",
+    day: "Day 1",
     capacity: "Maximum 24 participants",
     intro:
       "Present your perspective, defend your arguments and make your voice heard. Register as an individual participant. Registration is subject to availability and payment verification.",
@@ -279,6 +291,7 @@ const EVENTS_DATA: Record<string, EventSchema> = {
     feeMode: "per_person",
     teamFormat: "Solo participation",
     venue: "AV Room",
+    day: "Day 1",
     capacity: "Maximum 24 participants",
     intro:
       "Present your perspective, defend your arguments and make your voice heard. Register as an individual participant. Registration is subject to availability and payment verification.",
@@ -607,6 +620,11 @@ export default function EventRegistrationPage({
             <span>
               VENUE: <b>{ev.venue}</b>
             </span>
+            {ev.day && (
+              <span>
+                DAY: <b>{ev.day}</b>
+              </span>
+            )}
             <span>
               CAPACITY: <b>{ev.capacity}</b>
             </span>
