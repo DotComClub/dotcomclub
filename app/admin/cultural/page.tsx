@@ -11,16 +11,37 @@ import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { CalendarDays, Download, LogOut } from "lucide-react";
 import { TECHNICAL_EVENT_TITLES } from "@/lib/technical-events";
+import { useState } from "react";
 import { toast } from "sonner";
+
+const CULTURAL_EVENTS = [
+  "Capture The Strike (Reel Making)",
+  "Blackout Empire (Monopoly)",
+  "The Masked Truth (Traitors)",
+  "Red Handed (Murder Mystery)",
+  "Beat Drop (Dance)",
+  "La Couture Nights (Fashion Show)",
+  "Static Carnival (Escape Room)",
+  "Dead Air: The Hijacked Frequency (Debate)",
+];
+const normalizeEventName = (event: string) =>
+  event.replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
 
 export default function AdminCulturalRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
   const allRegistrations = useQuery(
     api.culturalRegistrations.listCulturalRegistrations,
     {}
   );
   const registrations = allRegistrations?.filter(
     (registration) => !TECHNICAL_EVENT_TITLES.has(registration.event)
+  );
+  const filteredRegistrations = registrations?.filter(
+    (registration) =>
+      selectedEvent === null ||
+      normalizeEventName(registration.event) ===
+        normalizeEventName(selectedEvent)
   );
   const deleteRegistration = useMutation(
     api.culturalRegistrations.deleteCulturalRegistration
@@ -35,9 +56,9 @@ export default function AdminCulturalRegistrations() {
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
 
   const exportCSV = () => {
-    if (!registrations?.length) return;
+    if (!filteredRegistrations?.length) return;
 
-    const rows = registrations.flatMap((registration) =>
+    const rows = filteredRegistrations.flatMap((registration) =>
       (registration.participants?.length
         ? registration.participants
         : [
@@ -177,14 +198,15 @@ export default function AdminCulturalRegistrations() {
               Cultural Registrations
             </h1>
             <p className="text-gray-400">
-              {registrations?.length ?? 0} total entries
+              {filteredRegistrations?.length ?? 0}{" "}
+              {selectedEvent ? `${selectedEvent} entries` : "total entries"}
             </p>
           </div>
           <div className="flex gap-2">
             <Button
               onClick={exportCSV}
               variant="outline"
-              disabled={!registrations?.length}
+              disabled={!filteredRegistrations?.length}
             >
               <Download className="mr-2 h-4 w-4" /> CSV
             </Button>
@@ -198,18 +220,72 @@ export default function AdminCulturalRegistrations() {
           </div>
         </div>
 
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <button
+            type="button"
+            aria-pressed={selectedEvent === null}
+            onClick={() => setSelectedEvent(null)}
+            className={`rounded-lg border p-4 text-left transition-colors ${
+              selectedEvent === null
+                ? "border-pink-400 bg-pink-500/15"
+                : "border-white/10 bg-black hover:border-pink-500/50"
+            }`}
+          >
+            <span className="block font-semibold">All cultural events</span>
+            <span className="mt-1 block text-sm text-gray-400">
+              {registrations?.length ?? 0} registrations
+            </span>
+          </button>
+          {CULTURAL_EVENTS.map((event) => {
+            const count =
+              registrations?.filter(
+                (registration) =>
+                  normalizeEventName(registration.event) ===
+                  normalizeEventName(event)
+              ).length ?? 0;
+            const isSelected = selectedEvent === event;
+
+            return (
+              <button
+                key={event}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedEvent(event)}
+                className={`rounded-lg border p-4 text-left transition-colors ${
+                  isSelected
+                    ? "border-pink-400 bg-pink-500/15"
+                    : "border-white/10 bg-black hover:border-pink-500/50"
+                }`}
+              >
+                <span className="block font-semibold">{event}</span>
+                <span className="mt-1 block text-sm text-gray-400">
+                  {count} registrations
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         <Card className="border-pink-500/30 bg-black">
           <CardHeader>
-            <CardTitle>All cultural registrations</CardTitle>
+            <CardTitle>
+              {selectedEvent
+                ? `${selectedEvent} registrations`
+                : "All cultural registrations"}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {registrations === undefined ? (
               <p className="text-gray-400">Loading registrations...</p>
-            ) : registrations.length === 0 ? (
-              <p className="text-gray-400">No cultural registrations yet.</p>
+            ) : filteredRegistrations?.length === 0 ? (
+              <p className="text-gray-400">
+                {selectedEvent
+                  ? `No ${selectedEvent} registrations yet.`
+                  : "No cultural registrations yet."}
+              </p>
             ) : (
               <div className="space-y-4">
-                {registrations.map((registration) => (
+                {filteredRegistrations?.map((registration) => (
                   <div
                     key={registration._id}
                     className="rounded border border-white/10 p-4"

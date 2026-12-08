@@ -9,12 +9,37 @@ import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 import { Code2, Download, LogOut } from "lucide-react";
+import { TECHNICAL_EVENTS } from "@/lib/technical-events";
+import { useState } from "react";
 import { toast } from "sonner";
 
 export default function AdminTechnicalRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
+  const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
   const registrations = useQuery(
     api.technicalRegistrations.listTechnicalRegistrations
+  );
+  const eventOptions = [
+    ...TECHNICAL_EVENTS.map((event) => event.title),
+    ...Array.from(
+      new Set(
+        (registrations ?? [])
+          .map((registration) => registration.event.trim())
+          .filter(
+            (event) =>
+              event &&
+              !TECHNICAL_EVENTS.some(
+                (knownEvent) =>
+                  knownEvent.title.toLowerCase() === event.toLowerCase()
+              )
+          )
+      )
+    ),
+  ];
+  const filteredRegistrations = registrations?.filter(
+    (registration) =>
+      selectedEvent === null ||
+      registration.event.trim().toLowerCase() === selectedEvent.toLowerCase()
   );
   const deleteRegistration = useMutation(
     api.technicalRegistrations.deleteTechnicalRegistration
@@ -38,9 +63,9 @@ export default function AdminTechnicalRegistrations() {
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
 
   const exportCSV = () => {
-    if (!registrations?.length) return;
+    if (!filteredRegistrations?.length) return;
 
-    const rows = registrations.flatMap((registration) =>
+    const rows = filteredRegistrations.flatMap((registration) =>
       (registration.participants?.length
         ? registration.participants
         : [
@@ -178,14 +203,15 @@ export default function AdminTechnicalRegistrations() {
               Technical Registrations
             </h1>
             <p className="text-gray-400">
-              {registrations?.length ?? 0} total entries
+              {filteredRegistrations?.length ?? 0}{" "}
+              {selectedEvent ? `${selectedEvent} entries` : "total entries"}
             </p>
           </div>
           <div className="flex gap-2">
             <Button
               onClick={exportCSV}
               variant="outline"
-              disabled={!registrations?.length}
+              disabled={!filteredRegistrations?.length}
             >
               <Download className="mr-2 h-4 w-4" /> CSV
             </Button>
@@ -199,18 +225,72 @@ export default function AdminTechnicalRegistrations() {
           </div>
         </div>
 
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <button
+            type="button"
+            aria-pressed={selectedEvent === null}
+            onClick={() => setSelectedEvent(null)}
+            className={`rounded-lg border p-4 text-left transition-colors ${
+              selectedEvent === null
+                ? "border-violet-400 bg-violet-500/15"
+                : "border-white/10 bg-black hover:border-violet-500/50"
+            }`}
+          >
+            <span className="block font-semibold">All technical events</span>
+            <span className="mt-1 block text-sm text-gray-400">
+              {registrations?.length ?? 0} registrations
+            </span>
+          </button>
+          {eventOptions.map((event) => {
+            const count =
+              registrations?.filter(
+                (registration) =>
+                  registration.event.trim().toLowerCase() ===
+                  event.toLowerCase()
+              ).length ?? 0;
+            const isSelected = selectedEvent === event;
+
+            return (
+              <button
+                key={event}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedEvent(event)}
+                className={`rounded-lg border p-4 text-left transition-colors ${
+                  isSelected
+                    ? "border-violet-400 bg-violet-500/15"
+                    : "border-white/10 bg-black hover:border-violet-500/50"
+                }`}
+              >
+                <span className="block font-semibold">{event}</span>
+                <span className="mt-1 block text-sm text-gray-400">
+                  {count} registrations
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         <Card className="border-violet-500/30 bg-black">
           <CardHeader>
-            <CardTitle>All technical registrations</CardTitle>
+            <CardTitle>
+              {selectedEvent
+                ? `${selectedEvent} registrations`
+                : "All technical registrations"}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {registrations === undefined ? (
               <p className="text-gray-400">Loading registrations...</p>
-            ) : registrations.length === 0 ? (
-              <p className="text-gray-400">No technical registrations yet.</p>
+            ) : filteredRegistrations?.length === 0 ? (
+              <p className="text-gray-400">
+                {selectedEvent
+                  ? `No ${selectedEvent} registrations yet.`
+                  : "No technical registrations yet."}
+              </p>
             ) : (
               <div className="space-y-4">
-                {registrations.map((registration) => (
+                {filteredRegistrations?.map((registration) => (
                   <div
                     key={registration._id}
                     className="rounded border border-white/10 p-4"

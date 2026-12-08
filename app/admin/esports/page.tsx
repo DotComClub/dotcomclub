@@ -9,11 +9,36 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { Download, Gamepad2, LogOut } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
+
+const ESPORTS_GAMES = ["BGMI", "VALORANT", "Clash Royale", "FIFA 25", "REAL CRICKET"];
 
 export default function AdminEsportsRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
+  const [selectedGame, setSelectedGame] = useState<string | null>(null);
   const registrations = useQuery(api.esportsRegistrations.listRegistrations);
+  const eventOptions = [
+    ...ESPORTS_GAMES,
+    ...Array.from(
+      new Set(
+        (registrations ?? [])
+          .map((registration) => registration.game.trim())
+          .filter(
+            (game) =>
+              game &&
+              !ESPORTS_GAMES.some(
+                (knownGame) => knownGame.toLowerCase() === game.toLowerCase()
+              )
+          )
+      )
+    ),
+  ];
+  const filteredRegistrations = registrations?.filter(
+    (registration) =>
+      selectedGame === null ||
+      registration.game.trim().toLowerCase() === selectedGame.toLowerCase()
+  );
   const deleteRegistration = useMutation(api.esportsRegistrations.deleteRegistration);
   const updateRegistration = useMutation(
     api.esportsRegistrations.updateRegistration
@@ -25,8 +50,8 @@ export default function AdminEsportsRegistrations() {
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
 
   const exportCSV = () => {
-    if (!registrations?.length) return;
-    const rows = registrations.flatMap((registration, index) => {
+    if (!filteredRegistrations?.length) return;
+    const rows = filteredRegistrations.flatMap((registration, index) => {
       if (registration.players?.length) {
         return registration.players.map((player, playerIndex) => [
           index + 1,
@@ -115,10 +140,13 @@ export default function AdminEsportsRegistrations() {
               <Gamepad2 className="text-cyan-400" />
               Esports Registrations
             </h1>
-            <p className="text-gray-400">{registrations?.length ?? 0} total entries</p>
+            <p className="text-gray-400">
+              {filteredRegistrations?.length ?? 0}{" "}
+              {selectedGame ? `${selectedGame} entries` : "total entries"}
+            </p>
           </div>
           <div className="flex gap-2">
-            <Button onClick={exportCSV} variant="outline" disabled={!registrations?.length}>
+            <Button onClick={exportCSV} variant="outline" disabled={!filteredRegistrations?.length}>
               <Download className="mr-2 h-4 w-4" /> CSV
             </Button>
             <Button onClick={logout} variant="outline" className="border-red-500/30 text-red-400">
@@ -127,15 +155,66 @@ export default function AdminEsportsRegistrations() {
           </div>
         </div>
 
+        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <button
+            type="button"
+            aria-pressed={selectedGame === null}
+            onClick={() => setSelectedGame(null)}
+            className={`rounded-lg border p-4 text-left transition-colors ${
+              selectedGame === null
+                ? "border-cyan-400 bg-cyan-500/15"
+                : "border-white/10 bg-black hover:border-cyan-500/50"
+            }`}
+          >
+            <span className="block font-semibold">All esports</span>
+            <span className="mt-1 block text-sm text-gray-400">
+              {registrations?.length ?? 0} registrations
+            </span>
+          </button>
+          {eventOptions.map((game) => {
+            const count =
+              registrations?.filter(
+                (registration) =>
+                  registration.game.trim().toLowerCase() === game.toLowerCase()
+              ).length ?? 0;
+            const isSelected = selectedGame === game;
+
+            return (
+              <button
+                key={game}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedGame(game)}
+                className={`rounded-lg border p-4 text-left transition-colors ${
+                  isSelected
+                    ? "border-cyan-400 bg-cyan-500/15"
+                    : "border-white/10 bg-black hover:border-cyan-500/50"
+                }`}
+              >
+                <span className="block font-semibold">{game}</span>
+                <span className="mt-1 block text-sm text-gray-400">
+                  {count} registrations
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         <Card className="border-cyan-500/30 bg-black">
           <CardHeader>
-            <CardTitle>All entries</CardTitle>
+            <CardTitle>
+              {selectedGame ? `${selectedGame} registrations` : "All entries"}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {registrations === undefined ? (
               <p className="text-gray-400">Loading registrations...</p>
-            ) : registrations.length === 0 ? (
-              <p className="text-gray-400">No esports registrations yet.</p>
+            ) : filteredRegistrations?.length === 0 ? (
+              <p className="text-gray-400">
+                {selectedGame
+                  ? `No ${selectedGame} registrations yet.`
+                  : "No esports registrations yet."}
+              </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[980px] border-collapse text-left text-sm">
@@ -151,7 +230,7 @@ export default function AdminEsportsRegistrations() {
                     </tr>
                   </thead>
                   <tbody>
-                    {registrations.map((registration) => (
+                    {filteredRegistrations?.map((registration) => (
                       <tr key={registration._id} className="border-b border-white/10 align-top">
                         <td className="p-3 font-semibold">{registration.game}</td>
                         <td className="p-3">
