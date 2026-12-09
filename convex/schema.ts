@@ -201,6 +201,13 @@ const applicationTables = {
     .index("by_code_type_value", ["codeType", "codeValue"])
     .index("by_code_value", ["codeValue"]),
 
+  esportsFormSettings: defineTable({
+    game: v.string(),
+    isOpen: v.boolean(),
+    updatedAt: v.number(),
+    updatedBy: v.optional(v.string()),
+  }).index("by_game", ["game"]),
+
   popups: defineTable({
     title: v.string(),
     description: v.string(),

@@ -41,6 +41,16 @@ export const createRegistration = mutation({
     declarationAccepted: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
+    if (args.game.trim().toLowerCase() === "bgmi") {
+      const settings = await ctx.db
+        .query("esportsFormSettings")
+        .withIndex("by_game", (q) => q.eq("game", "bgmi"))
+        .first();
+      if (settings && !settings.isOpen) {
+        throw new Error("BGMI registration is currently closed.");
+      }
+    }
+
     const codeValue = await getUniqueRegistrationCode(
       ctx,
       args.codeType,
@@ -129,5 +139,55 @@ export const deleteRegistration = mutation({
       );
     }
     await ctx.db.delete(args.id);
+  },
+});
+
+export const getFormStatus = query({
+  args: { game: v.string() },
+  handler: async (ctx, args) => {
+    const settings = await ctx.db
+      .query("esportsFormSettings")
+      .withIndex("by_game", (q) => q.eq("game", args.game))
+      .first();
+    return settings?.isOpen ?? true;
+  },
+});
+
+export const getFormSettings = query({
+  args: { game: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("esportsFormSettings")
+      .withIndex("by_game", (q) => q.eq("game", args.game))
+      .first();
+  },
+});
+
+export const toggleFormStatus = mutation({
+  args: {
+    game: v.string(),
+    isOpen: v.boolean(),
+    updatedBy: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const existingSettings = await ctx.db
+      .query("esportsFormSettings")
+      .withIndex("by_game", (q) => q.eq("game", args.game))
+      .first();
+
+    if (existingSettings) {
+      await ctx.db.patch(existingSettings._id, {
+        isOpen: args.isOpen,
+        updatedAt: Date.now(),
+        updatedBy: args.updatedBy,
+      });
+    } else {
+      await ctx.db.insert("esportsFormSettings", {
+        game: args.game,
+        isOpen: args.isOpen,
+        updatedAt: Date.now(),
+        updatedBy: args.updatedBy,
+      });
+    }
   },
 });

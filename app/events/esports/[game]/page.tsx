@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/convex/_generated/api";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { FormEvent, use, useEffect, useState } from "react";
 import {
@@ -147,6 +147,10 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
   const [uploadedFiles, setUploadedFiles] = useState<Record<string, string>>({});
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const createRegistration = useMutation(api.esportsRegistrations.createRegistration);
+  const bgmiFormStatus = useQuery(
+    api.esportsRegistrations.getFormStatus,
+    gameSlug === "bgmi" ? { game: "bgmi" } : "skip"
+  );
 
   const game = games[gameSlug];
 
@@ -375,7 +379,26 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
           <p className="pin">Registration feed. Complete every required field before submission.</p>
         </header>
 
-        {submitted ? (
+        {gameSlug === "bgmi" && bgmiFormStatus === undefined ? (
+          <section className="er-success" role="status">
+            <p>Checking registration status...</p>
+          </section>
+        ) : gameSlug === "bgmi" && bgmiFormStatus === false ? (
+          <section className="er-success" role="status">
+            <span aria-hidden="true">!</span>
+            <h2 className="disp er-success-title" aria-label="BGMI Registration Closed">
+              BGMI Registration Closed
+            </h2>
+            <p>
+              BGMI registration is currently closed. Please check back later or
+              contact us for more information.
+            </p>
+            <Link className="rgb" href="/events/esports">
+              <span>Back to esports</span>
+              <b aria-hidden="true">↗</b>
+            </Link>
+          </section>
+        ) : submitted ? (
           <section className="er-success" role="status">
             <span aria-hidden="true">✓</span>
             <h2 className="disp er-success-title" aria-label="Registration received">Registration received</h2>
