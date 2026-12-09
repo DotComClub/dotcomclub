@@ -44,6 +44,19 @@ export const createCulturalRegistration = mutation({
     declarationAccepted: v.boolean(),
   },
   handler: async (ctx, args) => {
+    const category = TECHNICAL_EVENT_TITLE_SET.has(args.event)
+      ? "technical"
+      : "cultural";
+    const formSettings = await ctx.db
+      .query("eventFormSettings")
+      .withIndex("by_category_event", (q) =>
+        q.eq("category", category).eq("event", args.event.trim().toLowerCase())
+      )
+      .first();
+    if (formSettings && !formSettings.isOpen) {
+      throw new Error(`${args.event} registration is currently closed.`);
+    }
+
     const codeValue = await getUniqueRegistrationCode(
       ctx,
       args.codeType,

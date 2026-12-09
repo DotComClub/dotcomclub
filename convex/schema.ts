@@ -208,6 +208,16 @@ const applicationTables = {
     updatedBy: v.optional(v.string()),
   }).index("by_game", ["game"]),
 
+  eventFormSettings: defineTable({
+    category: v.union(v.literal("cultural"), v.literal("technical")),
+    event: v.string(),
+    isOpen: v.boolean(),
+    updatedAt: v.number(),
+    updatedBy: v.optional(v.string()),
+  })
+    .index("by_category", ["category"])
+    .index("by_category_event", ["category", "event"]),
+
   popups: defineTable({
     title: v.string(),
     description: v.string(),

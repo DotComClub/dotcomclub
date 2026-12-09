@@ -53,6 +53,18 @@ export const createTechnicalRegistration = mutation({
       throw new Error("Unknown technical event.");
     }
 
+    const formSettings = await ctx.db
+      .query("eventFormSettings")
+      .withIndex("by_category_event", (q) =>
+        q
+          .eq("category", "technical")
+          .eq("event", args.event.trim().toLowerCase())
+      )
+      .first();
+    if (formSettings && !formSettings.isOpen) {
+      throw new Error(`${args.event} registration is currently closed.`);
+    }
+
     const codeValue = await getUniqueRegistrationCode(
       ctx,
       args.codeType,

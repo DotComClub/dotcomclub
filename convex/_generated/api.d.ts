@@ -12,6 +12,7 @@ import type * as clRegistrations from "../clRegistrations.js";
 import type * as contact from "../contact.js";
 import type * as culturalRegistrations from "../culturalRegistrations.js";
 import type * as esportsRegistrations from "../esportsRegistrations.js";
+import type * as eventFormSettings from "../eventFormSettings.js";
 import type * as ewaste from "../ewaste.js";
 import type * as lib_prncCodes from "../lib/prncCodes.js";
 import type * as newsletter from "../newsletter.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   contact: typeof contact;
   culturalRegistrations: typeof culturalRegistrations;
   esportsRegistrations: typeof esportsRegistrations;
+  eventFormSettings: typeof eventFormSettings;
   ewaste: typeof ewaste;
   "lib/prncCodes": typeof lib_prncCodes;
   newsletter: typeof newsletter;

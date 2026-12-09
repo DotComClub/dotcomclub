@@ -2,6 +2,7 @@
 
 import { AdminLogin } from "@/components/admin-login";
 import { RegistrationActions } from "@/components/admin/registration-actions";
+import { RegistrationFormControls } from "@/components/admin/registration-form-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,9 +17,13 @@ import { toast } from "sonner";
 export default function AdminTechnicalRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+  const [updatingEvent, setUpdatingEvent] = useState<string | null>(null);
   const registrations = useQuery(
     api.technicalRegistrations.listTechnicalRegistrations
   );
+  const formSettings = useQuery(api.eventFormSettings.listFormSettings, {
+    category: "technical",
+  });
   const eventOptions = [
     ...TECHNICAL_EVENTS.map((event) => event.title),
     ...Array.from(
@@ -59,8 +64,29 @@ export default function AdminTechnicalRegistrations() {
   const updateLegacyStatus = useMutation(
     api.technicalRegistrations.updateLegacyTechnicalRegistrationStatus
   );
+  const toggleFormStatus = useMutation(
+    api.eventFormSettings.toggleFormStatus
+  );
 
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
+
+  const handleToggleForm = async (event: string, isOpen: boolean) => {
+    setUpdatingEvent(event);
+    try {
+      await toggleFormStatus({
+        category: "technical",
+        event,
+        isOpen,
+        updatedBy: "admin",
+      });
+      toast.success(`${event} registration form ${isOpen ? "opened" : "closed"}.`);
+    } catch (error) {
+      console.error(`Error updating ${event} registration form status:`, error);
+      toast.error(`Could not update ${event} registration form status.`);
+    } finally {
+      setUpdatingEvent(null);
+    }
+  };
 
   const exportCSV = () => {
     if (!filteredRegistrations?.length) return;
@@ -224,6 +250,21 @@ export default function AdminTechnicalRegistrations() {
             </Button>
           </div>
         </div>
+
+        <RegistrationFormControls
+          title="Technical registration forms"
+          accentClass="border-violet-500/30"
+          controls={eventOptions.map((event) => ({
+            event,
+            isOpen:
+              formSettings?.find(
+                (setting) => setting.event === event.trim().toLowerCase()
+              )?.isOpen ?? true,
+            isLoading: formSettings === undefined,
+            isUpdating: updatingEvent === event,
+          }))}
+          onToggle={handleToggleForm}
+        />
 
         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <button

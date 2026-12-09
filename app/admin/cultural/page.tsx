@@ -2,6 +2,7 @@
 
 import { AdminLogin } from "@/components/admin-login";
 import { RegistrationActions } from "@/components/admin/registration-actions";
+import { RegistrationFormControls } from "@/components/admin/registration-form-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,10 +31,14 @@ const normalizeEventName = (event: string) =>
 export default function AdminCulturalRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
+  const [updatingEvent, setUpdatingEvent] = useState<string | null>(null);
   const allRegistrations = useQuery(
     api.culturalRegistrations.listCulturalRegistrations,
     {}
   );
+  const formSettings = useQuery(api.eventFormSettings.listFormSettings, {
+    category: "cultural",
+  });
   const registrations = allRegistrations?.filter(
     (registration) => !TECHNICAL_EVENT_TITLES.has(registration.event)
   );
@@ -52,8 +57,29 @@ export default function AdminCulturalRegistrations() {
   const updateStatus = useMutation(
     api.culturalRegistrations.updateCulturalRegistrationStatus
   );
+  const toggleFormStatus = useMutation(
+    api.eventFormSettings.toggleFormStatus
+  );
 
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
+
+  const handleToggleForm = async (event: string, isOpen: boolean) => {
+    setUpdatingEvent(event);
+    try {
+      await toggleFormStatus({
+        category: "cultural",
+        event,
+        isOpen,
+        updatedBy: "admin",
+      });
+      toast.success(`${event} registration form ${isOpen ? "opened" : "closed"}.`);
+    } catch (error) {
+      console.error(`Error updating ${event} registration form status:`, error);
+      toast.error(`Could not update ${event} registration form status.`);
+    } finally {
+      setUpdatingEvent(null);
+    }
+  };
 
   const exportCSV = () => {
     if (!filteredRegistrations?.length) return;
@@ -219,6 +245,23 @@ export default function AdminCulturalRegistrations() {
             </Button>
           </div>
         </div>
+
+        <RegistrationFormControls
+          title="Cultural registration forms"
+          accentClass="border-pink-500/30"
+          controls={CULTURAL_EVENTS.map((event) => ({
+            event,
+            isOpen:
+              formSettings?.find(
+                (setting) =>
+                  normalizeEventName(setting.event) ===
+                  normalizeEventName(event)
+              )?.isOpen ?? true,
+            isLoading: formSettings === undefined,
+            isUpdating: updatingEvent === event,
+          }))}
+          onToggle={handleToggleForm}
+        />
 
         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <button

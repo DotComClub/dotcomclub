@@ -135,6 +135,7 @@ function PlayerRoster({
 
 export default function GameRegistrationPage({ params }: { params: Promise<{ game: string }> }) {
   const { game: gameSlug } = use(params);
+  const game = games[gameSlug];
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -147,12 +148,10 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
   const [uploadedFiles, setUploadedFiles] = useState<Record<string, string>>({});
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const createRegistration = useMutation(api.esportsRegistrations.createRegistration);
-  const bgmiFormStatus = useQuery(
+  const formStatus = useQuery(
     api.esportsRegistrations.getFormStatus,
-    gameSlug === "bgmi" ? { game: "bgmi" } : "skip"
+    { game: game?.title ?? gameSlug }
   );
-
-  const game = games[gameSlug];
 
   useEffect(() => {
     let disposed = false;
@@ -379,19 +378,19 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
           <p className="pin">Registration feed. Complete every required field before submission.</p>
         </header>
 
-        {gameSlug === "bgmi" && bgmiFormStatus === undefined ? (
+        {formStatus === undefined ? (
           <section className="er-success" role="status">
             <p>Checking registration status...</p>
           </section>
-        ) : gameSlug === "bgmi" && bgmiFormStatus === false ? (
+        ) : formStatus === false ? (
           <section className="er-success" role="status">
             <span aria-hidden="true">!</span>
-            <h2 className="disp er-success-title" aria-label="BGMI Registration Closed">
-              BGMI Registration Closed
+            <h2 className="disp er-success-title" aria-label={`${game.title} Registration Closed`}>
+              {game.title} Registration Closed
             </h2>
             <p>
-              BGMI registration is currently closed. Please check back later or
-              contact us for more information.
+              {game.title} registration is currently closed. Please check back
+              later or contact us for more information.
             </p>
             <Link className="rgb" href="/events/esports">
               <span>Back to esports</span>

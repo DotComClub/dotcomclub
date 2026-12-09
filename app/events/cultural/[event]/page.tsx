@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/convex/_generated/api";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { FormEvent, use, useEffect, useState } from "react";
 import {
@@ -341,6 +341,10 @@ export default function EventRegistrationPage({
 }) {
   const { event: slug } = use(params);
   const ev = EVENTS_DATA[slug] || EVENTS_DATA["capture-the-strike"];
+  const registrationFormStatus = useQuery(
+    api.eventFormSettings.getFormStatus,
+    { category: "cultural", event: ev.title }
+  );
 
   // Form State
   const [codeType, setCodeType] = useState<"PRNC" | "CC">("PRNC");
@@ -634,7 +638,26 @@ export default function EventRegistrationPage({
           <p className="pin">{ev.intro}</p>
         </header>
 
-        {submitted ? (
+        {registrationFormStatus === undefined ? (
+          <section className="er-success" role="status">
+            <p>Checking registration status...</p>
+          </section>
+        ) : registrationFormStatus === false ? (
+          <section className="er-success" role="status">
+            <span aria-hidden="true">!</span>
+            <h2 className="disp er-success-title">
+              {ev.title} Registration Closed
+            </h2>
+            <p>
+              Registration for {ev.title} is currently closed. Please check
+              back later or contact us for more information.
+            </p>
+            <Link className="rgb" href="/events/cultural">
+              <span>Back to cultural events</span>
+              <b aria-hidden="true">↗</b>
+            </Link>
+          </section>
+        ) : submitted ? (
           /* Confirmation Message from doc */
           <section className="er-success" role="status">
             <span className="check-icon" aria-hidden="true">

@@ -41,14 +41,13 @@ export const createRegistration = mutation({
     declarationAccepted: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    if (args.game.trim().toLowerCase() === "bgmi") {
-      const settings = await ctx.db
-        .query("esportsFormSettings")
-        .withIndex("by_game", (q) => q.eq("game", "bgmi"))
-        .first();
-      if (settings && !settings.isOpen) {
-        throw new Error("BGMI registration is currently closed.");
-      }
+    const game = args.game.trim().toLowerCase();
+    const settings = await ctx.db
+      .query("esportsFormSettings")
+      .withIndex("by_game", (q) => q.eq("game", game))
+      .first();
+    if (settings && !settings.isOpen) {
+      throw new Error(`${args.game} registration is currently closed.`);
     }
 
     const codeValue = await getUniqueRegistrationCode(
@@ -147,9 +146,16 @@ export const getFormStatus = query({
   handler: async (ctx, args) => {
     const settings = await ctx.db
       .query("esportsFormSettings")
-      .withIndex("by_game", (q) => q.eq("game", args.game))
+      .withIndex("by_game", (q) => q.eq("game", args.game.trim().toLowerCase()))
       .first();
     return settings?.isOpen ?? true;
+  },
+});
+
+export const listFormSettings = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db.query("esportsFormSettings").collect();
   },
 });
 
@@ -158,7 +164,7 @@ export const getFormSettings = query({
   handler: async (ctx, args) => {
     return await ctx.db
       .query("esportsFormSettings")
-      .withIndex("by_game", (q) => q.eq("game", args.game))
+      .withIndex("by_game", (q) => q.eq("game", args.game.trim().toLowerCase()))
       .first();
   },
 });
@@ -170,9 +176,12 @@ export const toggleFormStatus = mutation({
     updatedBy: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const game = args.game.trim().toLowerCase();
+    if (!game) throw new Error("A game name is required.");
+
     const existingSettings = await ctx.db
       .query("esportsFormSettings")
-      .withIndex("by_game", (q) => q.eq("game", args.game))
+      .withIndex("by_game", (q) => q.eq("game", game))
       .first();
 
     if (existingSettings) {
@@ -183,7 +192,7 @@ export const toggleFormStatus = mutation({
       });
     } else {
       await ctx.db.insert("esportsFormSettings", {
-        game: args.game,
+        game,
         isOpen: args.isOpen,
         updatedAt: Date.now(),
         updatedBy: args.updatedBy,

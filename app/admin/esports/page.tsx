@@ -2,9 +2,9 @@
 
 import { AdminLogin } from "@/components/admin-login";
 import { RegistrationActions } from "@/components/admin/registration-actions";
+import { RegistrationFormControls } from "@/components/admin/registration-form-controls";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Switch } from "@/components/ui/switch";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
@@ -18,10 +18,9 @@ const ESPORTS_GAMES = ["BGMI", "VALORANT", "Clash Royale", "FIFA 25", "REAL CRIC
 export default function AdminEsportsRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
   const [selectedGame, setSelectedGame] = useState<string | null>(null);
+  const [updatingGame, setUpdatingGame] = useState<string | null>(null);
   const registrations = useQuery(api.esportsRegistrations.listRegistrations);
-  const bgmiFormSettings = useQuery(api.esportsRegistrations.getFormSettings, {
-    game: "bgmi",
-  });
+  const formSettings = useQuery(api.esportsRegistrations.listFormSettings);
   const eventOptions = [
     ...ESPORTS_GAMES,
     ...Array.from(
@@ -54,18 +53,20 @@ export default function AdminEsportsRegistrations() {
 
   if (!isAuthenticated) return <AdminLogin onLogin={login} />;
 
-  const isBgmiFormOpen = bgmiFormSettings?.isOpen ?? true;
-
-  const handleToggleBgmiForm = async () => {
+  const handleToggleForm = async (game: string, isOpen: boolean) => {
+    setUpdatingGame(game);
     try {
       await toggleFormStatus({
-        game: "bgmi",
-        isOpen: !isBgmiFormOpen,
+        game: game.toLowerCase(),
+        isOpen,
         updatedBy: "admin",
       });
+      toast.success(`${game} registration form ${isOpen ? "opened" : "closed"}.`);
     } catch (error) {
-      console.error("Error toggling BGMI form status:", error);
-      alert("Failed to toggle BGMI form status. Please try again.");
+      console.error(`Error updating ${game} registration form status:`, error);
+      toast.error(`Could not update ${game} registration form status.`);
+    } finally {
+      setUpdatingGame(null);
     }
   };
 
@@ -175,38 +176,21 @@ export default function AdminEsportsRegistrations() {
           </div>
         </div>
 
-        {/* BGMI Form Status Toggle */}
-        <Card className="mb-6 border-cyan-500/30 bg-black">
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-base sm:text-lg font-semibold text-white mb-1">
-                  BGMI Registration Form Status
-                </h3>
-                <p className="text-xs sm:text-sm text-gray-400">
-                  {isBgmiFormOpen
-                    ? "Form is currently accepting BGMI registrations"
-                    : "BGMI registration form is currently closed"}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span
-                  className={`text-xs sm:text-sm font-medium ${
-                    isBgmiFormOpen ? "text-green-400" : "text-red-400"
-                  }`}
-                >
-                  {isBgmiFormOpen ? "Open" : "Closed"}
-                </span>
-                <Switch
-                  checked={isBgmiFormOpen}
-                  onCheckedChange={handleToggleBgmiForm}
-                  aria-label="Toggle BGMI registration form status"
-                  className="data-[state=checked]:bg-green-600"
-                />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <RegistrationFormControls
+          title="Esports registration forms"
+          accentClass="border-cyan-500/30"
+          controls={eventOptions.map((game) => ({
+            event: game,
+            isOpen:
+              formSettings?.find(
+                (setting) =>
+                  setting.game.toLowerCase() === game.toLowerCase()
+              )?.isOpen ?? true,
+            isLoading: formSettings === undefined,
+            isUpdating: updatingGame === game,
+          }))}
+          onToggle={handleToggleForm}
+        />
 
         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <button

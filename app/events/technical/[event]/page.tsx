@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/convex/_generated/api";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
 import { FormEvent, use, useEffect, useState } from "react";
 import {
@@ -28,6 +28,10 @@ export default function TechEventRegistrationPage({
   const { event: slug } = use(params);
   const ev =
     TECHNICAL_EVENTS_BY_ID[slug] || TECHNICAL_EVENTS_BY_ID["cyber-hunt"];
+  const registrationFormStatus = useQuery(
+    api.eventFormSettings.getFormStatus,
+    { category: "technical", event: ev.title }
+  );
 
   // Form State
   const [collegeName, setCollegeName] = useState("");
@@ -332,7 +336,26 @@ export default function TechEventRegistrationPage({
           <p className="pin">{ev.intro}</p>
         </header>
 
-        {submitted ? (
+        {registrationFormStatus === undefined ? (
+          <section className="er-success" role="status">
+            <p>Checking registration status...</p>
+          </section>
+        ) : registrationFormStatus === false ? (
+          <section className="er-success" role="status">
+            <span aria-hidden="true">!</span>
+            <h2 className="disp er-success-title">
+              {ev.title} Registration Closed
+            </h2>
+            <p>
+              Registration for {ev.title} is currently closed. Please check
+              back later or contact us for more information.
+            </p>
+            <Link className="rgb" href="/events/technical">
+              <span>Back to technical events</span>
+              <b aria-hidden="true">↗</b>
+            </Link>
+          </section>
+        ) : submitted ? (
           <section className="er-success" role="status">
             <span className="check-icon" aria-hidden="true">
               ✓
