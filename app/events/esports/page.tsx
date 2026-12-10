@@ -108,7 +108,7 @@ const feeds = [
     id: "valorant",
     number: "02",
     name: "VALORANT",
-    fee: "₹1,000 / team",
+    fee: "₹500 / team",
     venue: "Lab 2",
     description: "Five-a-side knockout bracket. Win and advance.",
     rules: [

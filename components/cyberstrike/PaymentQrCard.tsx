@@ -13,6 +13,7 @@ const AMOUNT_QR_MAP: Record<number, string> = {
   150: "/images/qr/qr-150.jpg",
   160: "/images/qr/qr-160.jpg",
   200: "/images/qr/qr-200.jpg",
+  500: "/images/qr/qr-500.jpg",
   1000: "/images/qr/qr-1000.jpg",
 };
 
