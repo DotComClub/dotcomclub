@@ -11,6 +11,7 @@
 import type * as clRegistrations from "../clRegistrations.js";
 import type * as contact from "../contact.js";
 import type * as culturalRegistrations from "../culturalRegistrations.js";
+import type * as esportsRegistrationMigrations from "../esportsRegistrationMigrations.js";
 import type * as esportsRegistrations from "../esportsRegistrations.js";
 import type * as eventFormSettings from "../eventFormSettings.js";
 import type * as ewaste from "../ewaste.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   clRegistrations: typeof clRegistrations;
   contact: typeof contact;
   culturalRegistrations: typeof culturalRegistrations;
+  esportsRegistrationMigrations: typeof esportsRegistrationMigrations;
   esportsRegistrations: typeof esportsRegistrations;
   eventFormSettings: typeof eventFormSettings;
   ewaste: typeof ewaste;

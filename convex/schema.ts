@@ -340,6 +340,49 @@ const applicationTables = {
     createdAt: v.number(),
     claimedAt: v.optional(v.number()),
   }).index("by_code_value", ["codeValue"]),
+
+  valorantTeamRegistrationArchives: defineTable({
+    sourceRegistrationId: v.id("esportsRegistrations"),
+    archivedAt: v.number(),
+    original: v.object({
+      game: v.string(),
+      codeType: v.optional(v.string()),
+      codeValue: v.optional(v.string()),
+      name: v.optional(v.string()),
+      email: v.optional(v.string()),
+      phone: v.optional(v.string()),
+      ign: v.optional(v.string()),
+      collegeId: v.optional(v.string()),
+      collegeIdUrl: v.optional(v.string()),
+      govtIdUrl: v.optional(v.string()),
+      collegeName: v.optional(v.string()),
+      playerTag: v.optional(v.string()),
+      teamName: v.optional(v.string()),
+      players: v.array(v.object({
+        name: v.string(),
+        email: v.string(),
+        ign: v.string(),
+        collegeId: v.optional(v.string()),
+        collegeIdUrl: v.optional(v.string()),
+        govtIdUrl: v.optional(v.string()),
+        number: v.string(),
+        collegeName: v.string(),
+      })),
+      paymentMethod: v.optional(v.string()),
+      registrationFee: v.optional(v.string()),
+      upiTransactionId: v.optional(v.string()),
+      paymentScreenshotUrl: v.optional(v.string()),
+      additionalPaymentInfo: v.optional(v.string()),
+      declarationAccepted: v.optional(v.boolean()),
+      submittedAt: v.number(),
+      verificationStatus: v.union(
+        v.literal("pending"),
+        v.literal("verified"),
+        v.literal("rejected")
+      ),
+    }),
+    migratedRegistrationIds: v.array(v.id("esportsRegistrations")),
+  }).index("by_source_registration", ["sourceRegistrationId"]),
 };
 
 export default defineSchema({

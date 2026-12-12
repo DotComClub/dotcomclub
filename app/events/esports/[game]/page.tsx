@@ -17,9 +17,9 @@ import "./registration.css";
 import CyberstrikeBackground from "@/components/cyberstrike/CyberstrikeBackground";
 import { PaymentQrCard } from "@/components/cyberstrike/PaymentQrCard";
 
-const games: Record<string, { title: string; label: string; roster: "bgmi" | "valorant" | "solo"; feeDesc: string; feeAmount?: number; isFree: boolean }> = {
+const games: Record<string, { title: string; label: string; roster: "bgmi" | "solo"; feeDesc: string; feeAmount?: number; isFree: boolean }> = {
   bgmi: { title: "BGMI", label: "Feed 01", roster: "bgmi", feeDesc: "Free (Krafton Sponsored)", isFree: true },
-  valorant: { title: "VALORANT", label: "Feed 02", roster: "valorant", feeDesc: "₹500 per team", feeAmount: 500, isFree: false },
+  valorant: { title: "VALORANT", label: "Feed 02", roster: "solo", feeDesc: "₹100 per player", feeAmount: 100, isFree: false },
   "clash-royale": { title: "CLASH ROYALE", label: "Feed 03", roster: "solo", feeDesc: "₹50 per player", feeAmount: 50, isFree: false },
   "fifa-25": { title: "FIFA 25", label: "Feed 04", roster: "solo", feeDesc: "₹100 per player", feeAmount: 100, isFree: false },
   "real-cricket": { title: "REAL CRICKET", label: "Esports registration", roster: "solo", feeDesc: "Free", isFree: true },
@@ -262,8 +262,8 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
         declarationAccepted: true,
       };
 
-      if (game.roster === "bgmi" || game.roster === "valorant") {
-        const requiredCount = game.roster === "bgmi" ? 4 : 5;
+      if (game.roster === "bgmi") {
+        const requiredCount = 4;
         const players = [];
         for (let index = 0; index < requiredCount + 1; index++) {
           const playerNumber = index + 1;
@@ -342,7 +342,9 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
           collegeName: value("collegeName"),
           collegeIdUrl,
           govtIdUrl,
-          ...(gameSlug === "real-cricket" ? { ign: value("ign") } : {}),
+          ...(gameSlug === "valorant" || gameSlug === "real-cricket"
+            ? { ign: value("ign") }
+            : {}),
           ...paymentPayload,
         });
         setSubmittedCode(result.codeValue);
@@ -474,86 +476,89 @@ export default function GameRegistrationPage({ params }: { params: Promise<{ gam
               </>
             )}
 
-            {game.roster === "valorant" && (
-              <>
-                <p className="er-roster-note">VALORANT roster: 5 players + 1 substitute.</p>
-                <PlayerRoster
-                  requiredCount={5}
-                  subLabel="Substitute player (1)"
-                  uploadedFiles={uploadedFiles}
-                  uploadingField={uploadingField}
-                  onFileUpload={handleFileUpload}
-                />
-              </>
-            )}
-
             {game.roster === "solo" && (
-              <div className="er-fields">
-                <Field label="Name" name="name" />
-                <Field label="Mail" name="email" type="email" />
-                <Field label="Number" name="phone" type="tel" placeholder="10-digit number" />
-                <Field label="College Name" name="collegeName" />
-                {(gameSlug === "clash-royale" || gameSlug === "real-cricket") && (
-                  <Field label={gameSlug === "clash-royale" ? "In-game Name" : "IGN"} name="ign" />
+              <>
+                {gameSlug === "valorant" && (
+                  <p className="er-roster-note">VALORANT entry: 1 player (1v1).</p>
                 )}
-                {gameSlug === "clash-royale" && (
-                  <Field label="Player Tag" name="playerTag" placeholder="#P22YPL2CP" />
-                )}
-                <div className="er-field">
-                  <span>College ID Photo *</span>
-                  <label className="event-upload">
-                    <span className="event-upload-icon" aria-hidden="true">↑</span>
-                    <span className="event-upload-copy">
-                      <b>Choose college ID</b>
-                      <small>JPG, PNG, WEBP or PDF · Max 4 MB</small>
-                    </span>
-                    <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp,.pdf"
-                      required
-                      disabled={uploadingField === "collegeIdPhoto"}
-                      onChange={(event) =>
-                        handleFileUpload(
-                          "collegeIdPhoto",
-                          event.target.files?.[0]
-                        )
+                <div className="er-fields">
+                  <Field label="Name" name="name" />
+                  <Field label="Mail" name="email" type="email" />
+                  <Field label="Number" name="phone" type="tel" placeholder="10-digit number" />
+                  <Field label="College Name" name="collegeName" />
+                  {(gameSlug === "valorant" ||
+                    gameSlug === "clash-royale" ||
+                    gameSlug === "real-cricket") && (
+                    <Field
+                      label={
+                        gameSlug === "valorant"
+                          ? "VALORANT IGN (with tag)"
+                          : gameSlug === "clash-royale"
+                            ? "In-game Name"
+                            : "IGN"
                       }
+                      name="ign"
                     />
-                  </label>
-                  {uploadedFiles.collegeIdPhoto && (
-                    <span className="event-upload-status">
-                      <b aria-hidden="true">✓</b> College ID uploaded
-                    </span>
                   )}
-                </div>
-                <div className="er-field">
-                  <span>Government ID Photo *</span>
-                  <label className="event-upload">
-                    <span className="event-upload-icon" aria-hidden="true">↑</span>
-                    <span className="event-upload-copy">
-                      <b>Choose government ID</b>
-                      <small>JPG, PNG, WEBP or PDF · Max 4 MB</small>
-                    </span>
-                    <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp,.pdf"
-                      required
-                      disabled={uploadingField === "govtIdPhoto"}
-                      onChange={(event) =>
-                        handleFileUpload(
-                          "govtIdPhoto",
-                          event.target.files?.[0]
-                        )
-                      }
-                    />
-                  </label>
-                  {uploadedFiles.govtIdPhoto && (
-                    <span className="event-upload-status">
-                      <b aria-hidden="true">✓</b> Government ID uploaded
-                    </span>
+                  {gameSlug === "clash-royale" && (
+                    <Field label="Player Tag" name="playerTag" placeholder="#P22YPL2CP" />
                   )}
+                  <div className="er-field">
+                    <span>College ID Photo *</span>
+                    <label className="event-upload">
+                      <span className="event-upload-icon" aria-hidden="true">↑</span>
+                      <span className="event-upload-copy">
+                        <b>Choose college ID</b>
+                        <small>JPG, PNG, WEBP or PDF · Max 4 MB</small>
+                      </span>
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp,.pdf"
+                        required
+                        disabled={uploadingField === "collegeIdPhoto"}
+                        onChange={(event) =>
+                          handleFileUpload(
+                            "collegeIdPhoto",
+                            event.target.files?.[0]
+                          )
+                        }
+                      />
+                    </label>
+                    {uploadedFiles.collegeIdPhoto && (
+                      <span className="event-upload-status">
+                        <b aria-hidden="true">✓</b> College ID uploaded
+                      </span>
+                    )}
+                  </div>
+                  <div className="er-field">
+                    <span>Government ID Photo *</span>
+                    <label className="event-upload">
+                      <span className="event-upload-icon" aria-hidden="true">↑</span>
+                      <span className="event-upload-copy">
+                        <b>Choose government ID</b>
+                        <small>JPG, PNG, WEBP or PDF · Max 4 MB</small>
+                      </span>
+                      <input
+                        type="file"
+                        accept=".jpg,.jpeg,.png,.webp,.pdf"
+                        required
+                        disabled={uploadingField === "govtIdPhoto"}
+                        onChange={(event) =>
+                          handleFileUpload(
+                            "govtIdPhoto",
+                            event.target.files?.[0]
+                          )
+                        }
+                      />
+                    </label>
+                    {uploadedFiles.govtIdPhoto && (
+                      <span className="event-upload-status">
+                        <b aria-hidden="true">✓</b> Government ID uploaded
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+              </>
             )}
 
             <fieldset className="er-payment-box">
