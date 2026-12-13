@@ -34,11 +34,12 @@ export default function AdminCulturalRegistrations() {
   const [updatingEvent, setUpdatingEvent] = useState<string | null>(null);
   const allRegistrations = useQuery(
     api.culturalRegistrations.listCulturalRegistrations,
-    {}
+    isAuthenticated ? {} : "skip"
   );
-  const formSettings = useQuery(api.eventFormSettings.listFormSettings, {
-    category: "cultural",
-  });
+  const formSettings = useQuery(
+    api.eventFormSettings.listFormSettings,
+    isAuthenticated ? { category: "cultural" } : "skip"
+  );
   const registrations = allRegistrations?.filter(
     (registration) => !TECHNICAL_EVENT_TITLES.has(registration.event)
   );

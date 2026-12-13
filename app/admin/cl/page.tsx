@@ -113,8 +113,14 @@ const DocumentPreview = ({ url, alt }: { url: string; alt: string }) => {
 
 const CLAdmin = () => {
   const { isAuthenticated, login, logout } = useAdminAuth();
-  const registrations = useQuery(api.clRegistrations.listCLRegistrations);
-  const formSettings = useQuery(api.clRegistrations.getFormSettings);
+  const registrations = useQuery(
+    api.clRegistrations.listCLRegistrations,
+    isAuthenticated ? {} : "skip"
+  );
+  const formSettings = useQuery(
+    api.clRegistrations.getFormSettings,
+    isAuthenticated ? {} : "skip"
+  );
   const updateCLRegistration = useMutation(
     api.clRegistrations.updateCLRegistration
   );

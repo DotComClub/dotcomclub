@@ -67,7 +67,10 @@ interface EditFormData {
 
 const RegiList = () => {
   const { isAuthenticated, login, logout } = useAdminAuth();
-  const members = useQuery(api.registration.listMembers);
+  const members = useQuery(
+    api.registration.listMembers,
+    isAuthenticated ? {} : "skip"
+  );
   const updateMember = useMutation(api.registration.updateMember);
   const deleteMember = useMutation(api.registration.deleteMember);
   

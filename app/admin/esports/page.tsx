@@ -19,8 +19,14 @@ export default function AdminEsportsRegistrations() {
   const { isAuthenticated, login, logout } = useAdminAuth();
   const [selectedGame, setSelectedGame] = useState<string | null>(null);
   const [updatingGame, setUpdatingGame] = useState<string | null>(null);
-  const registrations = useQuery(api.esportsRegistrations.listRegistrations);
-  const formSettings = useQuery(api.esportsRegistrations.listFormSettings);
+  const registrations = useQuery(
+    api.esportsRegistrations.listRegistrations,
+    isAuthenticated ? {} : "skip"
+  );
+  const formSettings = useQuery(
+    api.esportsRegistrations.listFormSettings,
+    isAuthenticated ? {} : "skip"
+  );
   const eventOptions = [
     ...ESPORTS_GAMES,
     ...Array.from(

@@ -29,7 +29,10 @@ interface Contact {
 
 const ContactList = () => {
   const { isAuthenticated, login, logout } = useAdminAuth();
-  const contacts = useQuery(api.contact.listContacts);
+  const contacts = useQuery(
+    api.contact.listContacts,
+    isAuthenticated ? {} : "skip"
+  );
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
 
   // Show login screen if not authenticated

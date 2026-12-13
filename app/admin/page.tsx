@@ -24,15 +24,25 @@ import { TECHNICAL_EVENT_TITLES } from "@/lib/technical-events";
 
 export default function AdminDashboard() {
   const { isAuthenticated, login, logout } = useAdminAuth();
-  const members = useQuery(api.registration.listMembers);
-  const contacts = useQuery(api.contact.listContacts);
-  const esportsRegistrations = useQuery(api.esportsRegistrations.listRegistrations);
+  const members = useQuery(
+    api.registration.listMembers,
+    isAuthenticated ? {} : "skip"
+  );
+  const contacts = useQuery(
+    api.contact.listContacts,
+    isAuthenticated ? {} : "skip"
+  );
+  const esportsRegistrations = useQuery(
+    api.esportsRegistrations.listRegistrations,
+    isAuthenticated ? {} : "skip"
+  );
   const eventRegistrations = useQuery(
     api.culturalRegistrations.listCulturalRegistrations,
-    {}
+    isAuthenticated ? {} : "skip"
   );
   const technicalRegistrations = useQuery(
-    api.technicalRegistrations.listTechnicalRegistrations
+    api.technicalRegistrations.listTechnicalRegistrations,
+    isAuthenticated ? {} : "skip"
   );
   const culturalRegistrations = eventRegistrations?.filter(
     (registration) => !TECHNICAL_EVENT_TITLES.has(registration.event)

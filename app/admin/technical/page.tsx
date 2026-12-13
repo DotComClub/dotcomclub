@@ -19,11 +19,13 @@ export default function AdminTechnicalRegistrations() {
   const [selectedEvent, setSelectedEvent] = useState<string | null>(null);
   const [updatingEvent, setUpdatingEvent] = useState<string | null>(null);
   const registrations = useQuery(
-    api.technicalRegistrations.listTechnicalRegistrations
+    api.technicalRegistrations.listTechnicalRegistrations,
+    isAuthenticated ? {} : "skip"
   );
-  const formSettings = useQuery(api.eventFormSettings.listFormSettings, {
-    category: "technical",
-  });
+  const formSettings = useQuery(
+    api.eventFormSettings.listFormSettings,
+    isAuthenticated ? { category: "technical" } : "skip"
+  );
   const eventOptions = [
     ...TECHNICAL_EVENTS.map((event) => event.title),
     ...Array.from(

@@ -89,7 +89,10 @@ const wasteTypeLabels: Record<string, string> = {
 
 const EwasteAdmin = () => {
   const { isAuthenticated, login, logout } = useAdminAuth();
-  const submissions = useQuery(api.ewaste.getAllSubmissions, {});
+  const submissions = useQuery(
+    api.ewaste.getAllSubmissions,
+    isAuthenticated ? {} : "skip"
+  );
   const updateVerificationStatus = useMutation(api.ewaste.updateVerificationStatus);
   const addAdminDonor = useMutation(api.ewaste.addAdminDonor);
 

@@ -25,6 +25,23 @@
    pnpm run dev
    ```
 
+## Admin Authentication
+
+Configure `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `ADMIN_SESSION_SECRET` in the
+deployment environment. Generate a strong session secret locally with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Keep the generated value private and do not commit it. Changing the session
+secret or either admin credential invalidates all existing admin sessions;
+after the deployment is live, authorized admins must sign in again.
+
+This protects the admin UI and stops its Convex query subscriptions while
+logged out. It does not add authorization checks to the Convex functions
+themselves or restrict the public registration upload endpoint.
+
 ## Git Workflow
 1. Create a new branch for your feature or bug fix:
    ```bash
